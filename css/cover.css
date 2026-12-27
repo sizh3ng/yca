@@ -9,15 +9,14 @@
   overflow: hidden;
   opacity: 0;
   transition:
-    opacity 0.65s var(--ease-silk),
-    filter 0.7s var(--ease-silk);
+    opacity 0.92s cubic-bezier(0.32, 0, 0.24, 1),
+    filter 1.08s cubic-bezier(0.32, 0, 0.24, 1);
 }
 
 .cover-view.is-ready {
   opacity: 1;
 }
 
-/* Canvas 3D phủ kín màn hình, khóa chạm cuộn để kéo dây mượt trên cả điện thoại */
 .three-container {
   position: absolute;
   inset: 0;
@@ -35,7 +34,6 @@
   height: 100%;
 }
 
-/* Viền tối nhẹ tạo chiều sâu studio quanh bàn xám than */
 .cover-vignette {
   position: absolute;
   inset: 0;
@@ -47,7 +45,6 @@
   );
 }
 
-/* Dòng gợi ý mảnh bên dưới màn hình */
 .cover-hint-wrap {
   position: fixed;
   left: 50%;
@@ -72,7 +69,6 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* Khi đang cầm dây kéo thì làm mờ nhẹ dòng gợi ý để tập trung nhìn sợi lụa */
 .cover-view.is-dragging .cover-hint-wrap {
   opacity: 0.25;
 }
@@ -95,28 +91,6 @@
   white-space: nowrap;
 }
 
-/* Sợi chỉ đỏ nối chuyển sang trang chính */
-.transition-thread {
-  position: fixed;
-  top: 52%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  pointer-events: none;
-  z-index: 15;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(168, 50, 60, 0.65) 25%,
-    rgba(205, 82, 92, 0.92) 50%,
-    rgba(168, 50, 60, 0.65) 75%,
-    transparent 100%
-  );
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-/* Trên điện thoại / màn hình cảm ứng: hiện gợi ý mờ sẵn & tự xuống dòng gọn */
 @media (hover: none), (max-width: 640px) {
   .cover-hint-wrap {
     opacity: 0.88;
@@ -129,7 +103,6 @@
   }
 }
 
-/* Điện thoại xoay ngang màn hình thấp */
 @media (max-height: 500px) {
   .cover-hint-wrap {
     bottom: 10px;

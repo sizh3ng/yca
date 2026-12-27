@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yến Thừa An · 晏承安 — Tinh Lan Media</title>
 
-  <!-- Font chữ tiếng Việt & tiếng Trung thanh lịch -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <!-- Kết nối các file CSS -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/cover.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/animations.css">
 
-  <!-- Nạp thư viện 3D Three.js miễn phí qua CDN -->
   <script type="importmap">
     {
       "imports": {
@@ -29,60 +26,281 @@
 <body data-theme="day">
 
   <!-- =========================================================
-       TRANG 1: TRANG BÌA 3D (MẶT BÀN XÁM THAN NHÌN TỪ TRÊN XUỐNG)
+       TRANG 1: TRANG BÌA 3D (GIỮ NGUYÊN HOÀN CHỈNH)
        ========================================================= -->
   <section id="cover-view" class="cover-view" aria-label="Bìa hồ sơ 3D Yến Thừa An">
-    <!-- Khung hiển thị cảnh 3D Three.js -->
     <div id="three-container" class="three-container" role="button" tabindex="0" aria-label="Nắm kéo sang phải hoặc chạm để tháo dải ruy băng"></div>
-
-    <!-- Lớp phủ ánh sáng nhẹ ở viền màn hình -->
     <div class="cover-vignette" aria-hidden="true"></div>
 
-    <!-- Dòng gợi ý mảnh hiện lên khi rê chuột vào -->
     <div id="cover-hint-wrap" class="cover-hint-wrap" aria-hidden="true">
       <span class="hint-red-thread"></span>
       <p class="untie-hint">Kéo dải lụa sang phải để tháo · hoặc chạm nhẹ</p>
     </div>
-
-    <!-- Sợi chỉ đỏ lướt nối sang trang thông tin chính -->
-    <div class="transition-thread" aria-hidden="true"></div>
   </section>
 
   <!-- =========================================================
-       TRANG 2: KHUNG CHỜ TRANG THÔNG TIN CHÍNH (LÀM CHI TIẾT Ở BƯỚC 3)
+       TRANG 2: TRANG THÔNG TIN CHÍNH
        ========================================================= -->
   <section id="main-view" class="main-view" aria-hidden="true">
-    <header class="main-topbar">
-      <div class="topbar-brand">
-        <span class="topbar-zh">晏承安</span>
-        <span class="topbar-sep">·</span>
-        <span class="topbar-vi">Yến Thừa An</span>
-      </div>
 
-      <!-- Nút nơ đỏ mảnh để quay lại trang bìa bất cứ lúc nào -->
-      <button id="retie-btn" class="retie-btn" type="button">
-        <span class="mini-bow" aria-hidden="true">
-          <i class="mini-bow-left"></i>
-          <i class="mini-bow-knot"></i>
-          <i class="mini-bow-right"></i>
-        </span>
-        <span>Buộc lại ruy băng</span>
-      </button>
-    </header>
+    <!-- Tầng nền video Ngày / Đêm rõ nét hơn phía sau -->
+    <div class="main-backdrop" aria-hidden="true">
+      <div class="backdrop-fallback backdrop-fallback--day"></div>
+      <div class="backdrop-fallback backdrop-fallback--night"></div>
+      <video id="bg-video-day" class="backdrop-video backdrop-video--day" autoplay muted loop playsinline src="assets/images/bg-day.mp4"></video>
+      <video id="bg-video-night" class="backdrop-video backdrop-video--night" autoplay muted loop playsinline src="assets/images/bg-night.mp4"></video>
+      <div class="backdrop-veil"></div>
+      <div class="backdrop-grain"></div>
+    </div>
 
-    <!-- Đường chỉ đỏ nối liền mạch từ hiệu ứng tháo ruy băng -->
-    <div class="topbar-red-thread" aria-hidden="true"></div>
+    <div class="main-shell">
 
-    <div class="main-placeholder">
-      <p class="placeholder-kicker">星澜 · ĐANG MỞ HỒ SƠ</p>
-      <h2>Hồ sơ đã mở ra sạch thoáng</h2>
-      <p class="placeholder-desc">
-        Cậu hãy thử bấm vào nút <strong>“Buộc lại ruy băng”</strong> ở góc trên bên phải để quay lại mặt bàn 3D kéo thử lại nhé. Nếu ưng hẳn Trang Bìa 3D này rồi thì mình sang <strong>Bước 3: Xây dựng toàn bộ Trang thông tin chính</strong> luôn!
-      </p>
+      <!-- Thanh đầu trang -->
+      <header class="main-topbar">
+        <div class="topbar-brand">
+          <span class="topbar-zh" lang="zh-Hans">晏承安</span>
+          <span class="topbar-sep">·</span>
+          <span class="topbar-vi">Yến Thừa An</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="theme-switch" role="group" aria-label="Chuyển giao diện sáng tối">
+            <button id="theme-day-btn" class="theme-btn is-active" type="button" data-mode="day" aria-pressed="true" aria-label="Chế độ sáng" title="Chế độ sáng">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+              </svg>
+            </button>
+            <button id="theme-night-btn" class="theme-btn" type="button" data-mode="night" aria-pressed="false" aria-label="Chế độ tối" title="Chế độ tối">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"></path>
+              </svg>
+            </button>
+          </div>
+
+            <a class="home-link-btn" href="https://vennelwyn-del.github.io/Baoungdoinhau/" target="_blank" rel="noopener noreferrer">            <span class="home-link-arrow" aria-hidden="true">←</span>
+            <span>Về web chính</span>
+          </a>
+
+          <button id="retie-btn" class="retie-btn" type="button">
+            <span class="mini-bow" aria-hidden="true">
+              <i class="mini-bow-left"></i>
+              <i class="mini-bow-knot"></i>
+              <i class="mini-bow-right"></i>
+            </span>
+            <span>Buộc lại ruy băng</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Thanh điều hướng 4 mục chính -->
+      <nav class="main-nav-wrap" aria-label="Điều hướng hồ sơ">
+        <div class="main-tabs-bar" role="tablist">
+          <button class="main-tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="overview">Tổng Quan</button>
+          <button class="main-tab-btn" type="button" role="tab" aria-selected="false" data-tab="world">Bối Cảnh · Tinh Lan</button>
+          <button class="main-tab-btn" type="button" role="tab" aria-selected="false" data-tab="relations">Vòng Quan Hệ</button>
+          <button class="main-tab-btn" type="button" role="tab" aria-selected="false" data-tab="home">Lâm Xuyên Đình</button>
+          <span id="tab-red-thread" class="tab-red-thread" aria-hidden="true"></span>
+        </div>
+        <div class="nav-hairline" aria-hidden="true"></div>
+      </nav>
+
+      <main class="main-stage">
+
+        <!-- ═══════════════════════════════════════════════════════
+             MỤC 1: TỔNG QUAN (THIẾT KẾ MỚI HOÀN TOÀN)
+             ═══════════════════════════════════════════════════════ -->
+        <section class="main-panel is-active" data-panel="overview" role="tabpanel">
+          <div class="overview-stack">
+
+            <!-- Khung nội dung chính nằm chính giữa, tách màu rõ khỏi nền video -->
+            <article class="editorial-card">
+              <div class="editorial-hero">
+                <span class="editorial-watermark" aria-hidden="true" lang="zh-Hans">晏</span>
+                <p class="editorial-tag">星澜 · TINH LAN MEDIA</p>
+                <div class="editorial-title-row">
+                  <h1 class="editorial-name">Yến Thừa An</h1>
+                  <span class="editorial-zh" lang="zh-Hans">晏承安</span>
+                </div>
+              </div>
+
+              <div class="overview-subtabs" role="tablist" aria-label="Chi tiết tổng quan">
+                <button class="subtab-btn is-active" type="button" data-subtab="identity">Định danh</button>
+                <button class="subtab-btn" type="button" data-subtab="appearance">Diện mạo</button>
+                <button class="subtab-btn" type="button" data-subtab="style">Phong cách</button>
+                <span id="subtab-thread" class="subtab-thread" aria-hidden="true"></span>
+              </div>
+
+              <div id="overview-subpanel-host" class="editorial-body"></div>
+            </article>
+
+            <!-- Tính năng phụ: Dải Ánh Sáng Chân Trời 24 giờ (nằm gọn phía dưới khung chính) -->
+            <section class="horizon-card" aria-label="Nhịp sống theo giờ thực">
+              <div class="horizon-head">
+                <div>
+                  <span class="section-kicker">NHỊP SỐNG TRONG NGÀY</span>
+                  <h2 class="horizon-question">Bây giờ anh ấy đang làm gì?</h2>
+                </div>
+                <div class="horizon-readout">
+                  <span id="horizon-label" class="horizon-label">
+                    <i class="live-pulse"></i> GIỜ HIỆN TẠI
+                  </span>
+                  <strong id="horizon-clock" class="horizon-clock">00:00</strong>
+                  <button id="horizon-reset-btn" class="horizon-reset-btn" type="button" hidden>Về giờ hiện tại</button>
+                </div>
+              </div>
+
+              <!-- Dải bầu trời 24 giờ kéo trượt mượt -->
+              <div class="horizon-slider-area">
+                <div id="horizon-track" class="horizon-track" role="slider" tabindex="0" aria-label="Kéo trượt thời gian trong ngày" aria-valuemin="0" aria-valuemax="1439">
+                  <div class="horizon-sky-gradient"></div>
+                  <div id="horizon-orb" class="horizon-orb">
+                    <span class="horizon-orb-core"></span>
+                  </div>
+                </div>
+                <div id="horizon-milestones" class="horizon-milestones"></div>
+              </div>
+
+              <div class="horizon-foot">
+                <span id="horizon-range" class="horizon-range">09:00 – 17:29</span>
+                <p id="horizon-text" class="horizon-text"></p>
+              </div>
+            </section>
+
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════
+             MỤC 2: BỐI CẢNH · TINH LAN (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             ═══════════════════════════════════════════════════════ -->
+        <section class="main-panel" data-panel="world" role="tabpanel" hidden>
+          <div class="panel-top-controls">
+            <div class="subtabs-bar" role="tablist" aria-label="Mục nhỏ bối cảnh và nghệ sĩ">
+              <button class="world-subtab-btn is-active" type="button" data-world-sub="places">Thượng Hải năm 2027</button>
+              <button class="world-subtab-btn" type="button" data-world-sub="artists">Nghệ sĩ Tinh Lan Media</button>
+            </div>
+            <span class="panel-meta-note">Hồ sơ công khai · Khu vực trung tâm Thượng Hải</span>
+          </div>
+
+          <div id="world-places-view" class="world-subview is-active">
+            <div class="blueprint-layout glass-sheet">
+              <ul id="places-axis-list" class="places-axis-list" aria-label="Danh sách địa điểm"></ul>
+              <article id="place-blueprint-stage" class="place-blueprint-stage"></article>
+            </div>
+          </div>
+
+          <div id="world-artists-view" class="world-subview" hidden>
+            <div id="artists-roster-grid" class="artists-roster-grid glass-sheet"></div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════
+             MỤC 3: VÒNG QUAN HỆ (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             ═══════════════════════════════════════════════════════ -->
+        <section class="main-panel" data-panel="relations" role="tabpanel" hidden>
+          <div class="relations-layout glass-sheet">
+
+            <div class="constellation-pane">
+              <div class="constellation-head">
+                <div>
+                  <span class="section-kicker">BẢN ĐỒ KẾT NỐI</span>
+                  <h2 class="constellation-title">Những người trong vòng tròn gần nhất</h2>
+                </div>
+                <button id="trio-matrix-btn" class="trio-matrix-btn" type="button">Xem liên kết giữa ba người</button>
+              </div>
+
+              <div class="constellation-stage">
+                <svg id="constellation-svg" class="constellation-svg" viewBox="0 0 500 360" aria-hidden="true">
+                  <path class="thread-secondary" data-pair="ky-nien-duat-tham" d="M 385 86 Q 422 180 380 274"></path>
+                  <path class="thread-secondary" data-pair="ky-nien-tieu-me" d="M 385 86 Q 218 135 110 259"></path>
+                  <path class="thread-secondary" data-pair="duat-tham-tieu-me" d="M 380 274 Q 245 308 110 259"></path>
+
+                  <path class="thread-primary is-highlighted" data-target="ky-nien" d="M 250 173 Q 325 110 385 86"></path>
+                  <path class="thread-primary" data-target="tieu-me" d="M 250 173 Q 175 208 110 259"></path>
+                  <path class="thread-primary" data-target="duat-tham" d="M 250 173 Q 326 218 380 274"></path>
+                </svg>
+
+                <div class="constellation-anchor" style="left: 50%; top: 48%;">
+                  <span class="anchor-pearl"></span>
+                  <div class="anchor-label">
+                    <span class="anchor-zh" lang="zh-Hans">晏承安</span>
+                    <strong class="anchor-vi">Yến Thừa An</strong>
+                  </div>
+                </div>
+
+                <button class="constellation-node is-selected" type="button" data-rel="ky-nien" style="left: 77%; top: 24%;">
+                  <span class="node-pearl"></span>
+                  <div class="node-caption">
+                    <span class="node-zh" lang="zh-Hans">许祈年</span>
+                    <strong class="node-vi">Hứa Kỳ Niên</strong>
+                    <span class="node-tag">Bạn thân · Ký Dạ</span>
+                  </div>
+                </button>
+
+                <button class="constellation-node" type="button" data-rel="tieu-me" style="left: 22%; top: 72%;">
+                  <span class="node-pearl"></span>
+                  <div class="node-caption">
+                    <span class="node-zh" lang="zh-Hans">林小米</span>
+                    <strong class="node-vi">Lâm Tiểu Mễ</strong>
+                    <span class="node-tag">Trợ lý thực tập</span>
+                  </div>
+                </button>
+
+                <button class="constellation-node" type="button" data-rel="duat-tham" style="left: 76%; top: 76%;">
+                  <span class="node-pearl"></span>
+                  <div class="node-caption">
+                    <span class="node-zh" lang="zh-Hans">许聿深</span>
+                    <strong class="node-vi">Hứa Duật Thâm</strong>
+                    <span class="node-tag">Chủ tịch Hứa Thị</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <aside id="rel-reader" class="rel-reader">
+              <div class="rel-reader-head">
+                <span id="rel-zh" class="rel-zh" lang="zh-Hans">许祈年</span>
+                <h3 id="rel-name-vi" class="rel-name-vi">Hứa Kỳ Niên</h3>
+                <p id="rel-meta" class="rel-meta">30 tuổi · Nam · Chủ chuỗi Ký Dạ Lounge</p>
+              </div>
+
+              <div id="rel-subtabs" class="subtabs-bar" role="tablist">
+                <button class="rel-subtab-btn is-active" type="button" data-rel-sub="info">Thông tin</button>
+                <button class="rel-subtab-btn" type="button" data-rel-sub="bond">Mối liên kết</button>
+              </div>
+
+              <div id="rel-content" class="rel-content"></div>
+            </aside>
+
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════
+             MỤC 4: LÂM XUYÊN ĐÌNH (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             ═══════════════════════════════════════════════════════ -->
+        <section class="main-panel" data-panel="home" role="tabpanel" hidden>
+          <div class="panel-top-controls">
+            <div class="subtabs-bar" role="tablist" aria-label="Không gian riêng Lâm Xuyên Đình">
+              <button class="home-subtab-btn is-active" type="button" data-home-sub="cats">Ba chú mèo con</button>
+              <button class="home-subtab-btn" type="button" data-home-sub="routine">Nếp sống và Khẩu vị</button>
+            </div>
+            <span class="panel-meta-note">Căn hộ tầng áp mái Lâm Xuyên Đình · Gần sông Hoàng Phố</span>
+          </div>
+
+          <div id="home-cats-view" class="home-subview is-active">
+            <p class="cats-guide-note">Chạm vào từng tấm thẻ ảnh để lật xem nét tính cách riêng của các bé</p>
+            <div id="cats-polaroid-grid" class="cats-polaroid-grid"></div>
+          </div>
+
+          <div id="home-routine-view" class="home-subview" hidden>
+            <div id="notebook-spread" class="notebook-spread glass-sheet"></div>
+          </div>
+        </section>
+
+      </main>
     </div>
   </section>
 
-  <!-- Kết nối các file JavaScript -->
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script type="module" src="js/app.js"></script>

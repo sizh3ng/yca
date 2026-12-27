@@ -1,43 +1,73 @@
 /* =========================================================
-   BẢNG MÀU & FONT CHỮ CHUNG CHO TOÀN BỘ WEB
+   BẢNG MÀU SÁNG / TỐI: TÁCH NỔI RÕ THẺ CON KHỎI KHUNG CHÍNH
    ========================================================= */
 :root {
-  /* Chế độ Ngày: Đang buộc · Tinh Lan */
-  --bg-day: #F4F2EE;
-  --paper-ivory: #FAF8F4;
-  --paper-stack-1: #EFECE5;
-  --paper-stack-2: #E7E3DA;
-
-  --ink-primary: #1F2227;
-  --ink-secondary: #565B63;
-  --ink-muted: #8E8B82;
-  --hairline-day: rgba(31, 34, 39, 0.12);
-
-  /* Điểm nhấn thương hiệu & nhân vật */
-  --ribbon-red: #7D1E26;
-  --ribbon-red-light: #A2343D;
-  --ribbon-red-dark: #4E1016;
-  --eye-blue: #8EB3C9;
-
-  /* Vàng kim nắp bút & chế độ Đêm */
-  --gold-cap: #C9A96E;
-  --gold-light: #EBDCB9;
-  --gold-dark: #876A36;
-
-  /* Chế độ Đêm: Đã tháo · Lâm Xuyên Đình (chuẩn bị sẵn cho Bước 3) */
-  --bg-night: #1C2026;
-  --card-night: #242931;
-  --ink-night: #EAE7E1;
-  --ink-night-muted: #9BA1AB;
-
-  /* Font chữ */
   --font-serif-vi: 'Cormorant Garamond', Georgia, serif;
   --font-serif-zh: 'Noto Serif SC', 'Songti SC', serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 
-  /* Chuyển động mượt kiểu lụa */
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Chế độ Sáng: Khung trắng ngà sáng, thẻ con màu giấy lanh ấm nổi rõ */
+  --bg-page: #EAE7E0;
+  --veil-bg: rgba(235, 232, 224, 0.32);
+  --card-main-bg: rgba(253, 251, 247, 0.94);
+  --card-sub-bg: rgba(235, 230, 220, 0.85);
+  --card-spine-bg: rgba(223, 217, 206, 0.92);
+  --card-border: rgba(31, 34, 39, 0.14);
+
+  --glass-surface: rgba(253, 251, 247, 0.92);
+  --glass-elevated: rgba(238, 234, 225, 0.88);
+  --glass-border-highlight: rgba(255, 255, 255, 0.92);
+  --bg-surface: #FCFBF8;
+  --bg-elevated: #E6E1D6;
+  --bg-hover: rgba(125, 30, 38, 0.06);
+
+  --ink-primary: #1B1E23;
+  --ink-secondary: #484D56;
+  --ink-muted: #757168;
+
+  --accent-primary: #7D1E26;
+  --accent-thread: #7D1E26;
+  --accent-eye: #8EB3C9;
+  --accent-gold: #A9843E;
+
+  --hairline: rgba(31, 34, 39, 0.13);
+  --hairline-strong: rgba(31, 34, 39, 0.24);
+  --shadow-soft: 0 26px 60px -18px rgba(18, 22, 28, 0.2);
+  --shadow-card: 0 18px 36px -12px rgba(18, 22, 28, 0.18);
+}
+
+/* Chế độ Tối: Khung than sâu, thẻ con nâng lên tông xanh đá phiến nổi bật */
+body[data-theme="night"] {
+  --bg-page: #12151B;
+  --veil-bg: rgba(14, 17, 22, 0.34);
+  --card-main-bg: rgba(16, 19, 25, 0.88);
+  --card-sub-bg: rgba(36, 42, 53, 0.9);
+  --card-spine-bg: rgba(46, 54, 68, 0.92);
+  --card-border: rgba(201, 169, 110, 0.22);
+
+  --glass-surface: rgba(20, 24, 31, 0.88);
+  --glass-elevated: rgba(36, 42, 53, 0.88);
+  --glass-border-highlight: rgba(201, 169, 110, 0.14);
+  --bg-surface: #1B2029;
+  --bg-elevated: #28303D;
+  --bg-hover: rgba(201, 169, 110, 0.11);
+
+  --ink-primary: #F2EEE6;
+  --ink-secondary: #C5CAD4;
+  --ink-muted: #9098A6;
+
+  --accent-primary: #C9A96E;
+  --accent-thread: #B8424C;
+  --accent-eye: #8EB3C9;
+  --accent-gold: #C9A96E;
+
+  --hairline: rgba(236, 232, 224, 0.14);
+  --hairline-strong: rgba(236, 232, 224, 0.26);
+  --shadow-soft: 0 30px 70px -16px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 22px 42px -12px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -49,7 +79,7 @@
 html, body {
   width: 100%;
   min-height: 100%;
-  background-color: var(--bg-day);
+  background-color: var(--bg-page);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

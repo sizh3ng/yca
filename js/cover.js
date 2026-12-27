@@ -1,8 +1,7 @@
 /* =========================================================
    CẢNH 3D TRANG BÌA (THREE.JS):
-   - BÌA KỊCH BẢN TRANG TRÍ ÉP NHŨ VÀNG BẮT SÁNG 3D
-   - TỰ CĂN GÓC MÁY 3D VỪA VẶN MỌI MÀN HÌNH (PC, IPAD, ĐIỆN THOẠI)
-   - 1 DẢI LỤA LIỀN MẠCH KÉO ĐẾN ĐÂU BUNG ĐẾN ĐÓ
+   - ZOOM CHẬM RÃI HƯỚNG VÀO CHỮ "YẾN THỪA AN" (KHÔNG QUÁ GẦN)
+   - VỪA ZOOM VỪA LÀM MỜ ĐỒNG BỘ MƯỢT MÀ SANG TRANG CHÍNH
    ========================================================= */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -34,7 +33,9 @@ export const CoverController = (function () {
 
   let finishStartU = 0;
   let finishStartTime = 0;
-  let finishDuration = 1350;
+  let finishDuration = 1450;
+  let zoomDelay = 460;
+  let zoomDuration = 1150;
   let openingTriggered = false;
 
   let mouseX = 0;
@@ -52,6 +53,10 @@ export const CoverController = (function () {
 
   function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function easeInOutSine(t) {
+    return -(Math.cos(Math.PI * t) - 1) / 2;
   }
 
   function easeOutCubic(t) {
@@ -132,7 +137,7 @@ export const CoverController = (function () {
   }
 
   /* ---------------------------------------------------------
-     2. TRANG TRÍ BÌA KỊCH BẢN (ĐẬM NÉT, RÕ RÀNG, KHÔNG THÊM CHỮ)
+     2. TRANG TRÍ BÌA KỊCH BẢN
      --------------------------------------------------------- */
   function setTracking(g, value) {
     if ("letterSpacing" in g) {
@@ -1281,7 +1286,10 @@ export const CoverController = (function () {
     mode = "finishing";
     finishStartU = untieProgress;
     finishStartTime = performance.now();
-    finishDuration = Math.max(540, (1 - finishStartU) * 1380);
+    finishDuration = Math.max(760, (1 - finishStartU) * 1480);
+    /* Nếu bấm chạm từ đầu thì chờ dây tuột xong (~0.45s) mới zoom; còn đã kéo dở rồi thì zoom từ từ ngay */
+    zoomDelay = finishStartU < 0.44 ? 460 : 60;
+    zoomDuration = 1150;
 
     if (threeContainer) threeContainer.style.cursor = "default";
     if (coverView) {
@@ -1293,13 +1301,14 @@ export const CoverController = (function () {
     if (openingTriggered || !coverView || !mainView) return;
     openingTriggered = true;
 
+    /* Kích hoạt làm mờ & chuyển cảnh song song ngay khi camera đang zoom chậm vào chữ Yến Thừa An */
     coverView.classList.add("is-untying");
     coverView.setAttribute("aria-hidden", "true");
 
     setTimeout(() => {
       mainView.classList.add("is-visible");
       mainView.setAttribute("aria-hidden", "false");
-    }, 260);
+    }, 340);
 
     setTimeout(() => {
       mode = "opened";
@@ -1307,7 +1316,7 @@ export const CoverController = (function () {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-    }, 950);
+    }, 1150);
   }
 
   function animate(now) {
@@ -1319,6 +1328,8 @@ export const CoverController = (function () {
     const parallaxFactor = mode === "dragging" ? 0.25 : 1;
     smoothMouseX += (mouseX * parallaxFactor - smoothMouseX) * 0.055;
     smoothMouseY += (mouseY * parallaxFactor - smoothMouseY) * 0.055;
+
+    let camEase = 0;
 
     if (mode === "dragging") {
       untieProgress += (targetDragU - untieProgress) * 0.28;
@@ -1332,41 +1343,41 @@ export const CoverController = (function () {
         mode = "idle";
       }
     } else if (mode === "finishing") {
-      const elapsed = Math.min(1, (now - finishStartTime) / finishDuration);
-      untieProgress = finishStartU + (1 - finishStartU) * easeInOutCubic(elapsed);
+      const elapsedRibbon = Math.min(1, (now - finishStartTime) / finishDuration);
+      untieProgress = finishStartU + (1 - finishStartU) * easeInOutCubic(elapsedRibbon);
 
-      if (untieProgress >= 0.88 && !openingTriggered) {
+      const zoomElapsed = Math.max(0, Math.min(1, (now - finishStartTime - zoomDelay) / zoomDuration));
+      camEase = easeInOutSine(zoomElapsed);
+
+      /* Vừa bắt đầu zoom một nhịp nhẹ là làm mờ song song luôn */
+      if (zoomElapsed >= 0.14 && !openingTriggered) {
         triggerMainPageReveal();
       }
     }
 
     const u = Math.min(1, Math.max(0, untieProgress));
 
-    /* Tự tính khoảng lùi camera để cả tập giấy và cây bút vừa khít trên iPad & điện thoại dọc */
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    const vTan = 0.2867; // tan(32deg / 2)
+    const vTan = 0.2867;
     const distForWidth = (4.2 * 0.5) / (vTan * aspect);
     const aspectScale = Math.max(1, distForWidth / 8.89);
 
-    const camEase = mode === "finishing"
-      ? easeInOutCubic(Math.max(0, (u - 0.74) / 0.26))
-      : Math.max(0, (u - 0.8) / 0.2) * 0.25;
-
-    const baseY = 8.35 * aspectScale - camEase * 2.1 * aspectScale;
-    const baseZ = 3.05 * aspectScale - camEase * 1.25 * aspectScale;
+    /* Zoom từ từ lại gần chữ "Yến Thừa An" ở mức vừa phải (vẫn thoáng toàn cụm chữ và huy hiệu) */
+    const baseY = 8.35 * aspectScale - camEase * 2.75 * aspectScale;
+    const baseZ = 3.05 * aspectScale - camEase * 1.55 * aspectScale;
     camera.position.set(
-      smoothMouseX * 0.45 * (1 - camEase),
+      smoothMouseX * 0.45 * (1 - camEase) - camEase * 0.29,
       baseY,
-      baseZ + smoothMouseY * 0.34 * (1 - camEase)
+      baseZ + smoothMouseY * 0.34 * (1 - camEase) - camEase * 0.44
     );
     camera.lookAt(
-      smoothMouseX * 0.08 * (1 - camEase),
-      0.05,
-      0.08 + smoothMouseY * 0.05 * (1 - camEase)
+      smoothMouseX * 0.08 * (1 - camEase) - camEase * 0.29,
+      0.08,
+      0.08 * (1 - camEase) - camEase * 0.44
     );
 
     if (scriptGroup) {
-      scriptGroup.rotation.y = 0.052 * (1 - camEase * 0.75);
+      scriptGroup.rotation.y = 0.052 * (1 - camEase * 0.72);
     }
 
     updateSilkRibbonAnimation(timeSec, u);
