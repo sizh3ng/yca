@@ -1,0 +1,57 @@
+/* =========================================================
+   BẢNG MÀU & FONT CHỮ CHUNG CHO TOÀN BỘ WEB
+   ========================================================= */
+:root {
+  /* Chế độ Ngày: Đang buộc · Tinh Lan */
+  --bg-day: #F4F2EE;
+  --paper-ivory: #FAF8F4;
+  --paper-stack-1: #EFECE5;
+  --paper-stack-2: #E7E3DA;
+
+  --ink-primary: #1F2227;
+  --ink-secondary: #565B63;
+  --ink-muted: #8E8B82;
+  --hairline-day: rgba(31, 34, 39, 0.12);
+
+  /* Điểm nhấn thương hiệu & nhân vật */
+  --ribbon-red: #7D1E26;
+  --ribbon-red-light: #A2343D;
+  --ribbon-red-dark: #4E1016;
+  --eye-blue: #8EB3C9;
+
+  /* Vàng kim nắp bút & chế độ Đêm */
+  --gold-cap: #C9A96E;
+  --gold-light: #EBDCB9;
+  --gold-dark: #876A36;
+
+  /* Chế độ Đêm: Đã tháo · Lâm Xuyên Đình (chuẩn bị sẵn cho Bước 3) */
+  --bg-night: #1C2026;
+  --card-night: #242931;
+  --ink-night: #EAE7E1;
+  --ink-night-muted: #9BA1AB;
+
+  /* Font chữ */
+  --font-serif-vi: 'Cormorant Garamond', Georgia, serif;
+  --font-serif-zh: 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+  /* Chuyển động mượt kiểu lụa */
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-day);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}

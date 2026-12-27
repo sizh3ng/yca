@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yến Thừa An · 晏承安 — Tinh Lan Media</title>
+
+  <!-- Font chữ tiếng Việt & tiếng Trung thanh lịch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Kết nối các file CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/cover.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <!-- Nạp thư viện 3D Three.js miễn phí qua CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-theme="day">
+
+  <!-- =========================================================
+       TRANG 1: TRANG BÌA 3D (MẶT BÀN XÁM THAN NHÌN TỪ TRÊN XUỐNG)
+       ========================================================= -->
+  <section id="cover-view" class="cover-view" aria-label="Bìa hồ sơ 3D Yến Thừa An">
+    <!-- Khung hiển thị cảnh 3D Three.js -->
+    <div id="three-container" class="three-container" role="button" tabindex="0" aria-label="Nắm kéo sang phải hoặc chạm để tháo dải ruy băng"></div>
+
+    <!-- Lớp phủ ánh sáng nhẹ ở viền màn hình -->
+    <div class="cover-vignette" aria-hidden="true"></div>
+
+    <!-- Dòng gợi ý mảnh hiện lên khi rê chuột vào -->
+    <div id="cover-hint-wrap" class="cover-hint-wrap" aria-hidden="true">
+      <span class="hint-red-thread"></span>
+      <p class="untie-hint">Kéo dải lụa sang phải để tháo · hoặc chạm nhẹ</p>
+    </div>
+
+    <!-- Sợi chỉ đỏ lướt nối sang trang thông tin chính -->
+    <div class="transition-thread" aria-hidden="true"></div>
+  </section>
+
+  <!-- =========================================================
+       TRANG 2: KHUNG CHỜ TRANG THÔNG TIN CHÍNH (LÀM CHI TIẾT Ở BƯỚC 3)
+       ========================================================= -->
+  <section id="main-view" class="main-view" aria-hidden="true">
+    <header class="main-topbar">
+      <div class="topbar-brand">
+        <span class="topbar-zh">晏承安</span>
+        <span class="topbar-sep">·</span>
+        <span class="topbar-vi">Yến Thừa An</span>
+      </div>
+
+      <!-- Nút nơ đỏ mảnh để quay lại trang bìa bất cứ lúc nào -->
+      <button id="retie-btn" class="retie-btn" type="button">
+        <span class="mini-bow" aria-hidden="true">
+          <i class="mini-bow-left"></i>
+          <i class="mini-bow-knot"></i>
+          <i class="mini-bow-right"></i>
+        </span>
+        <span>Buộc lại ruy băng</span>
+      </button>
+    </header>
+
+    <!-- Đường chỉ đỏ nối liền mạch từ hiệu ứng tháo ruy băng -->
+    <div class="topbar-red-thread" aria-hidden="true"></div>
+
+    <div class="main-placeholder">
+      <p class="placeholder-kicker">星澜 · ĐANG MỞ HỒ SƠ</p>
+      <h2>Hồ sơ đã mở ra sạch thoáng</h2>
+      <p class="placeholder-desc">
+        Cậu hãy thử bấm vào nút <strong>“Buộc lại ruy băng”</strong> ở góc trên bên phải để quay lại mặt bàn 3D kéo thử lại nhé. Nếu ưng hẳn Trang Bìa 3D này rồi thì mình sang <strong>Bước 3: Xây dựng toàn bộ Trang thông tin chính</strong> luôn!
+      </p>
+    </div>
+  </section>
+
+  <!-- Kết nối các file JavaScript -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
