@@ -37,6 +37,15 @@
   --hairline-strong: rgba(31, 34, 39, 0.24);
   --shadow-soft: 0 26px 60px -18px rgba(18, 22, 28, 0.2);
   --shadow-card: 0 18px 36px -12px rgba(18, 22, 28, 0.18);
+
+  /* Biến bổ sung cho Mục 2, 3, 4 (Chế độ Sáng) */
+  --card-active-bg: #FCFBF8;
+  --card-item-hover: rgba(125, 30, 38, 0.045);
+  --thread-halo: rgba(125, 30, 38, 0.16);
+  --polaroid-bg: #FFFDF9;
+  --cat-bg-tranchau: #E8EEF2;
+  --cat-bg-banhbao: #F4F1EA;
+  --cat-bg-suicao: #F6E9DB;
 }
 
 /* Chế độ Tối: Khung than sâu, thẻ con nâng lên tông xanh đá phiến nổi bật */
@@ -68,12 +77,25 @@ body[data-theme="night"] {
   --hairline-strong: rgba(236, 232, 224, 0.26);
   --shadow-soft: 0 30px 70px -16px rgba(0, 0, 0, 0.65);
   --shadow-card: 0 22px 42px -12px rgba(0, 0, 0, 0.6);
+
+  /* Biến bổ sung cho Mục 2, 3, 4 (Chế độ Tối) */
+  --card-active-bg: rgba(50, 59, 75, 0.96);
+  --card-item-hover: rgba(201, 169, 110, 0.08);
+  --thread-halo: rgba(184, 66, 76, 0.28);
+  --polaroid-bg: #202631;
+  --cat-bg-tranchau: #293340;
+  --cat-bg-banhbao: #31363E;
+  --cat-bg-suicao: #3B3028;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  font-size: 16px;
 }
 
 html, body {

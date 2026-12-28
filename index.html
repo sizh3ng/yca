@@ -171,135 +171,176 @@
         </section>
 
         <!-- ═══════════════════════════════════════════════════════
-             MỤC 2: BỐI CẢNH · TINH LAN (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             MỤC 2: BỐI CẢNH · TINH LAN
              ═══════════════════════════════════════════════════════ -->
         <section class="main-panel" data-panel="world" role="tabpanel" hidden>
-          <div class="panel-top-controls">
-            <div class="subtabs-bar" role="tablist" aria-label="Mục nhỏ bối cảnh và nghệ sĩ">
-              <button class="world-subtab-btn is-active" type="button" data-world-sub="places">Thượng Hải năm 2027</button>
-              <button class="world-subtab-btn" type="button" data-world-sub="artists">Nghệ sĩ Tinh Lan Media</button>
+          <article class="editorial-card editorial-card--wide">
+            <div class="editorial-hero">
+              <span class="editorial-watermark" aria-hidden="true" lang="zh-Hans">沪</span>
+              <p class="editorial-tag">HỒ SƠ CÔNG KHAI · KHU VỰC TRUNG TÂM THƯỢNG HẢI</p>
+              <div class="editorial-title-row">
+                <h2 class="editorial-heading">Bối Cảnh · Tinh Lan</h2>
+                <span class="editorial-zh" lang="zh-Hans">上海 · 2027</span>
+              </div>
             </div>
-            <span class="panel-meta-note">Hồ sơ công khai · Khu vực trung tâm Thượng Hải</span>
-          </div>
 
-          <div id="world-places-view" class="world-subview is-active">
-            <div class="blueprint-layout glass-sheet">
-              <ul id="places-axis-list" class="places-axis-list" aria-label="Danh sách địa điểm"></ul>
-              <article id="place-blueprint-stage" class="place-blueprint-stage"></article>
+            <div class="section-subtabs" role="tablist" aria-label="Mục nhỏ bối cảnh và nghệ sĩ">
+              <button class="world-subtab-btn is-active" type="button" role="tab" aria-selected="true" data-world-sub="places">Thượng Hải năm 2027</button>
+              <button class="world-subtab-btn" type="button" role="tab" aria-selected="false" data-world-sub="artists">Nghệ sĩ Tinh Lan Media</button>
+              <span id="world-subtab-thread" class="subtab-thread" aria-hidden="true"></span>
             </div>
-          </div>
 
-          <div id="world-artists-view" class="world-subview" hidden>
-            <div id="artists-roster-grid" class="artists-roster-grid glass-sheet"></div>
-          </div>
+            <div id="world-places-view" class="world-subview is-active">
+              <div class="postcard-deck">
+                <div class="postcard-fan-wrap">
+                  <p class="postcard-fan-label">CHỌN MỘT TẤM BƯU THIẾP TRONG XẤP</p>
+                  <div id="places-fan-deck" class="postcard-fan" role="list" aria-label="Xấp bưu thiếp địa điểm Thượng Hải"></div>
+                </div>
+
+                <article id="place-deck-stage" class="deck-spotlight" aria-live="polite"></article>
+
+                <p class="places-disclaimer">Ảnh được tạo bởi ChatGPT, chỉ mang tính chất minh họa.</p>
+              </div>
+            </div>
+
+            <div id="world-artists-view" class="world-subview" hidden>
+              <div id="artists-roster-grid" class="artists-roster-grid"></div>
+            </div>
+          </article>
         </section>
 
         <!-- ═══════════════════════════════════════════════════════
-             MỤC 3: VÒNG QUAN HỆ (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             MỤC 3: VÒNG QUAN HỆ (KHUNG GỌN · ĐƯỜNG KẺ VÀNG ĐỒNG)
              ═══════════════════════════════════════════════════════ -->
         <section class="main-panel" data-panel="relations" role="tabpanel" hidden>
-          <div class="relations-layout glass-sheet">
-
-            <div class="constellation-pane">
-              <div class="constellation-head">
-                <div>
-                  <span class="section-kicker">BẢN ĐỒ KẾT NỐI</span>
-                  <h2 class="constellation-title">Những người trong vòng tròn gần nhất</h2>
-                </div>
-                <button id="trio-matrix-btn" class="trio-matrix-btn" type="button">Xem liên kết giữa ba người</button>
-              </div>
-
-              <div class="constellation-stage">
-                <svg id="constellation-svg" class="constellation-svg" viewBox="0 0 500 360" aria-hidden="true">
-                  <path class="thread-secondary" data-pair="ky-nien-duat-tham" d="M 385 86 Q 422 180 380 274"></path>
-                  <path class="thread-secondary" data-pair="ky-nien-tieu-me" d="M 385 86 Q 218 135 110 259"></path>
-                  <path class="thread-secondary" data-pair="duat-tham-tieu-me" d="M 380 274 Q 245 308 110 259"></path>
-
-                  <path class="thread-primary is-highlighted" data-target="ky-nien" d="M 250 173 Q 325 110 385 86"></path>
-                  <path class="thread-primary" data-target="tieu-me" d="M 250 173 Q 175 208 110 259"></path>
-                  <path class="thread-primary" data-target="duat-tham" d="M 250 173 Q 326 218 380 274"></path>
-                </svg>
-
-                <div class="constellation-anchor" style="left: 50%; top: 48%;">
-                  <span class="anchor-pearl"></span>
-                  <div class="anchor-label">
-                    <span class="anchor-zh" lang="zh-Hans">晏承安</span>
-                    <strong class="anchor-vi">Yến Thừa An</strong>
-                  </div>
-                </div>
-
-                <button class="constellation-node is-selected" type="button" data-rel="ky-nien" style="left: 77%; top: 24%;">
-                  <span class="node-pearl"></span>
-                  <div class="node-caption">
-                    <span class="node-zh" lang="zh-Hans">许祈年</span>
-                    <strong class="node-vi">Hứa Kỳ Niên</strong>
-                    <span class="node-tag">Bạn thân · Ký Dạ</span>
-                  </div>
-                </button>
-
-                <button class="constellation-node" type="button" data-rel="tieu-me" style="left: 22%; top: 72%;">
-                  <span class="node-pearl"></span>
-                  <div class="node-caption">
-                    <span class="node-zh" lang="zh-Hans">林小米</span>
-                    <strong class="node-vi">Lâm Tiểu Mễ</strong>
-                    <span class="node-tag">Trợ lý thực tập</span>
-                  </div>
-                </button>
-
-                <button class="constellation-node" type="button" data-rel="duat-tham" style="left: 76%; top: 76%;">
-                  <span class="node-pearl"></span>
-                  <div class="node-caption">
-                    <span class="node-zh" lang="zh-Hans">许聿深</span>
-                    <strong class="node-vi">Hứa Duật Thâm</strong>
-                    <span class="node-tag">Chủ tịch Hứa Thị</span>
-                  </div>
-                </button>
+          <article class="editorial-card editorial-card--relations">
+            <div class="editorial-hero editorial-hero--relations">
+              <span class="editorial-watermark" aria-hidden="true" lang="zh-Hans">缘</span>
+              <p class="editorial-tag">BẢN ĐỒ KẾT NỐI · NHỮNG NGƯỜI TRONG VÒNG TRÒN GẦN NHẤT</p>
+              <div class="editorial-title-row">
+                <h2 class="editorial-heading">Vòng Quan Hệ</h2>
+                <span class="editorial-zh" lang="zh-Hans">关系网</span>
               </div>
             </div>
 
-            <aside id="rel-reader" class="rel-reader">
-              <div class="rel-reader-head">
-                <span id="rel-zh" class="rel-zh" lang="zh-Hans">许祈年</span>
-                <h3 id="rel-name-vi" class="rel-name-vi">Hứa Kỳ Niên</h3>
-                <p id="rel-meta" class="rel-meta">30 tuổi · Nam · Chủ chuỗi Ký Dạ Lounge</p>
+            <div class="rel-map-surface">
+              <div class="rel-orbit-stage">
+                <svg class="rel-threads-svg" viewBox="0 0 640 306" aria-hidden="true">
+                  <!-- Ba đường nối mảnh từ Yến Thừa An (đã bỏ hết đường nối chéo) -->
+                  <line class="rel-line" data-target="ky-nien" x1="320" y1="130" x2="492" y2="68"></line>
+                  <line class="rel-line" data-target="tieu-me" x1="320" y1="130" x2="118" y2="152"></line>
+                  <line class="rel-line" data-target="duat-tham" x1="320" y1="130" x2="520" y2="212"></line>
+                </svg>
+
+                <!-- Nhãn ngắn đặt đúng giữa từng đường nối -->
+                <span class="rel-edge-pill" data-target="ky-nien" style="left: 63.44%; top: 32.35%;" aria-hidden="true">Bạn thân</span>
+                <span class="rel-edge-pill" data-target="tieu-me" style="left: 34.22%; top: 46.08%;" aria-hidden="true">Trợ lý</span>
+                <span class="rel-edge-pill" data-target="duat-tham" style="left: 65.63%; top: 55.88%;" aria-hidden="true">Tôn trọng</span>
+
+                <!-- Tâm sơ đồ: Yến Thừa An -->
+                <div class="rel-node rel-node--center" style="left: 50%; top: 42.48%;">
+                  <div class="rel-avatar rel-avatar--center">
+                    <img id="rel-center-img" src="assets/images/yen-thua-an.png" alt="Yến Thừa An" style="object-position: 50% 24%;">
+                    <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">晏</span>
+                  </div>
+                  <div class="rel-node-label">
+                    <span class="rel-node-zh" lang="zh-Hans">晏承安</span>
+                    <strong class="rel-node-name">Yến Thừa An</strong>
+                  </div>
+                </div>
+
+                <!-- Hứa Kỳ Niên (gần nhất) -->
+                <button class="rel-node rel-node--person" type="button" data-rel="ky-nien" style="left: 76.88%; top: 22.22%;" aria-label="Mở thẻ hồ sơ Hứa Kỳ Niên">
+                  <div class="rel-avatar rel-avatar--ky-nien">
+                    <img src="assets/images/rel-ky-nien.png" alt="Hứa Kỳ Niên" style="object-position: 52% 24%;">
+                    <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">许</span>
+                  </div>
+                  <div class="rel-node-label">
+                    <span class="rel-node-zh" lang="zh-Hans">许祈年</span>
+                    <strong class="rel-node-name">Hứa Kỳ Niên</strong>
+                    <span class="rel-node-tag">Bạn thân · Ký Dạ</span>
+                  </div>
+                </button>
+
+                <!-- Lâm Tiểu Mễ (vừa phải) -->
+                <button class="rel-node rel-node--person" type="button" data-rel="tieu-me" style="left: 18.44%; top: 49.67%;" aria-label="Mở thẻ hồ sơ Lâm Tiểu Mễ">
+                  <div class="rel-avatar rel-avatar--tieu-me">
+                    <img src="assets/images/rel-tieu-me.png" alt="Lâm Tiểu Mễ" style="object-position: 52% 38%;">
+                    <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">林</span>
+                  </div>
+                  <div class="rel-node-label">
+                    <span class="rel-node-zh" lang="zh-Hans">林小米</span>
+                    <strong class="rel-node-name">Lâm Tiểu Mễ</strong>
+                    <span class="rel-node-tag">Trợ lý thực tập</span>
+                  </div>
+                </button>
+
+                <!-- Hứa Duật Thâm (xa hơn, ngang tầm tôn trọng) -->
+                <button class="rel-node rel-node--person" type="button" data-rel="duat-tham" style="left: 81.25%; top: 69.28%;" aria-label="Mở thẻ hồ sơ Hứa Duật Thâm">
+                  <div class="rel-avatar rel-avatar--duat-tham">
+                    <img src="assets/images/rel-duat-tham.png" alt="Hứa Duật Thâm" style="object-position: 54% 26%;">
+                    <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">许</span>
+                  </div>
+                  <div class="rel-node-label">
+                    <span class="rel-node-zh" lang="zh-Hans">许聿深</span>
+                    <strong class="rel-node-name">Hứa Duật Thâm</strong>
+                    <span class="rel-node-tag">Chủ tịch Hứa Thị</span>
+                  </div>
+                </button>
               </div>
 
-              <div id="rel-subtabs" class="subtabs-bar" role="tablist">
-                <button class="rel-subtab-btn is-active" type="button" data-rel-sub="info">Thông tin</button>
-                <button class="rel-subtab-btn" type="button" data-rel-sub="bond">Mối liên kết</button>
+              <div class="rel-map-foot">
+                <p class="rel-map-hint">Chạm vào từng ảnh đại diện để mở thẻ hồ sơ</p>
+                <button id="trio-matrix-btn" class="trio-matrix-btn" type="button">
+                  Xem liên kết giữa ba người
+                </button>
               </div>
-
-              <div id="rel-content" class="rel-content"></div>
-            </aside>
-
-          </div>
+            </div>
+          </article>
         </section>
 
         <!-- ═══════════════════════════════════════════════════════
-             MỤC 4: LÂM XUYÊN ĐÌNH (SẼ CHỈNH Ở BƯỚC TIẾP THEO)
+             MỤC 4: LÂM XUYÊN ĐÌNH
              ═══════════════════════════════════════════════════════ -->
         <section class="main-panel" data-panel="home" role="tabpanel" hidden>
-          <div class="panel-top-controls">
-            <div class="subtabs-bar" role="tablist" aria-label="Không gian riêng Lâm Xuyên Đình">
-              <button class="home-subtab-btn is-active" type="button" data-home-sub="cats">Ba chú mèo con</button>
-              <button class="home-subtab-btn" type="button" data-home-sub="routine">Nếp sống và Khẩu vị</button>
+          <article class="editorial-card editorial-card--wide">
+            <div class="editorial-hero">
+              <span class="editorial-watermark" aria-hidden="true" lang="zh-Hans">川</span>
+              <p class="editorial-tag">CĂN HỘ TẦNG ÁP MÁI · GẦN SÔNG HOÀNG PHỐ</p>
+              <div class="editorial-title-row">
+                <h2 class="editorial-heading">Lâm Xuyên Đình</h2>
+                <span class="editorial-zh" lang="zh-Hans">临川</span>
+              </div>
             </div>
-            <span class="panel-meta-note">Căn hộ tầng áp mái Lâm Xuyên Đình · Gần sông Hoàng Phố</span>
-          </div>
 
-          <div id="home-cats-view" class="home-subview is-active">
-            <p class="cats-guide-note">Chạm vào từng tấm thẻ ảnh để lật xem nét tính cách riêng của các bé</p>
-            <div id="cats-polaroid-grid" class="cats-polaroid-grid"></div>
-          </div>
+            <div class="section-subtabs" role="tablist" aria-label="Không gian riêng Lâm Xuyên Đình">
+              <button class="home-subtab-btn is-active" type="button" role="tab" aria-selected="true" data-home-sub="cats">Ba chú mèo con</button>
+              <button class="home-subtab-btn" type="button" role="tab" aria-selected="false" data-home-sub="routine">Nếp sống và Khẩu vị</button>
+              <span id="home-subtab-thread" class="subtab-thread" aria-hidden="true"></span>
+            </div>
 
-          <div id="home-routine-view" class="home-subview" hidden>
-            <div id="notebook-spread" class="notebook-spread glass-sheet"></div>
-          </div>
+            <div id="home-cats-view" class="home-subview is-active">
+              <p class="cats-guide-note">Chạm vào từng tấm thẻ ảnh để lật xem nét tính cách riêng của các bé</p>
+              <div id="cats-polaroid-grid" class="cats-polaroid-grid"></div>
+            </div>
+
+            <div id="home-routine-view" class="home-subview" hidden>
+              <div id="notebook-spread" class="journal-spread"></div>
+            </div>
+          </article>
         </section>
-
       </main>
     </div>
   </section>
+
+  <!-- Popup ID Card cho Vòng Quan Hệ (đặt trực tiếp trong body để phủ kín màn hình) -->
+  <div id="rel-modal" class="rel-modal" hidden aria-hidden="true">
+    <div class="rel-modal-backdrop" data-close-modal="true"></div>
+    <div id="rel-modal-dialog" class="rel-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-name-vi">
+      <button id="rel-modal-close" class="rel-modal-close" type="button" aria-label="Đóng thẻ hồ sơ">×</button>
+      <div id="rel-modal-content"></div>
+    </div>
+  </div>
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>

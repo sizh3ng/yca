@@ -1,8 +1,8 @@
 /* =========================================================
    XỬ LÝ TRANG THÔNG TIN CHÍNH:
-   - VIDEO NỀN NGÀY / ĐÊM + CÔNG TẮC SÁNG TỐI THUẦN TÚY
-   - MỤC TỔNG QUAN: ĐỊNH DANH, DIỆN MẠO (ĐÃ BỎ NỀN XANH & ANIMATION DA/MẮT,
-     NƠ 3D GÓC PHẢI ĐÈ LÊN TRÊN THẺ MÁI TÓC), PHONG CÁCH SHOJI & DẢI CHÂN TRỜI
+   - NỀN VIDEO NGÀY / ĐÊM + CÔNG TẮC SÁNG TỐI
+   - MỤC 1 (GIỮ NGUYÊN) + TỰ DỪNG VÒNG LẶP NƠ LỤA KHI ĐỔI TAB
+   - MỤC 2, 3, 4 THIẾT KẾ LẠI ĐỒNG BỘ VÀ CHUYỂN ĐỘNG MƯỢT
    ========================================================= */
 window.MainController = (function () {
   const data = window.CHARACTER_DATA;
@@ -17,14 +17,27 @@ window.MainController = (function () {
   let showingTrioMatrix = false;
 
   let scrubbedMinutes = null;
-  let appearanceCleanup = null;
+  let hairBowLoop = null;
+
+  let placeSwapTimer = null;
+  let relSwapTimer = null;
+  let relSubSwapTimer = null;
 
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
 
+  function splitMeta(raw) {
+    const idx = raw.indexOf(":");
+    if (idx === -1) return { label: "Thông tin", value: raw };
+    return {
+      label: raw.slice(0, idx).trim(),
+      value: raw.slice(idx + 1).trim()
+    };
+  }
+
   /* ---------------------------------------------------------
-     1. CÔNG TẮC SÁNG / TỐI THUẦN TÚY + VIDEO NỀN
+     1. CÔNG TẮC SÁNG / TỐI + VIDEO NỀN
      --------------------------------------------------------- */
   function initThemeSwitch() {
     const dayBtn = document.getElementById("theme-day-btn");
@@ -63,22 +76,27 @@ window.MainController = (function () {
   }
 
   /* ---------------------------------------------------------
-     2. SỢI CHỈ ĐỎ CHẠY THEO TAB CHÍNH & SUB-TAB TỔNG QUAN
+     2. SỢI CHỈ ĐỎ TRƯỢT CHO MỌI THANH TAB VÀ SUBTAB
      --------------------------------------------------------- */
-  function positionRedThread() {
-    const thread = document.getElementById("tab-red-thread");
-    const activeBtn = document.querySelector(".main-tab-btn.is-active");
-    if (thread && activeBtn) {
-      thread.style.width = `${activeBtn.offsetWidth}px`;
-      thread.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
-    }
+  function moveThread(threadId, btnSelector) {
+    const thread = document.getElementById(threadId);
+    const activeBtn = document.querySelector(btnSelector);
+    if (!thread || !activeBtn) return;
 
-    const subThread = document.getElementById("subtab-thread");
-    const activeSubBtn = document.querySelector(".subtab-btn.is-active");
-    if (subThread && activeSubBtn) {
-      subThread.style.width = `${activeSubBtn.offsetWidth}px`;
-      subThread.style.transform = `translateX(${activeSubBtn.offsetLeft}px)`;
-    }
+    const width = activeBtn.offsetWidth;
+    if (width === 0) return;
+
+    thread.style.width = `${width}px`;
+    thread.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+  }
+
+  function positionRedThread() {
+    moveThread("tab-red-thread", ".main-tab-btn.is-active");
+    moveThread("subtab-thread", ".subtab-btn.is-active");
+    moveThread("world-subtab-thread", ".world-subtab-btn.is-active");
+    moveThread("rel-subtab-thread", ".rel-subtab-btn.is-active");
+    moveThread("home-subtab-thread", ".home-subtab-btn.is-active");
+    moveThread("modal-subtab-thread", ".modal-subtab-btn.is-active");
   }
 
   function initMainTabs() {
@@ -103,8 +121,25 @@ window.MainController = (function () {
           p.classList.toggle("is-active", match);
         });
 
+        /* Dừng vòng lặp nơ lụa khi rời Mục 1 và chạy lại khi quay về */
+        if (target === "overview") {
+          if (hairBowLoop) hairBowLoop.start();
+        } else {
+          if (hairBowLoop) hairBowLoop.stop();
+        }
+
         requestAnimationFrame(positionRedThread);
       });
+    });
+
+    /* Tạm dừng nơ lụa khi người dùng chuyển sang tab trình duyệt khác */
+    document.addEventListener("visibilitychange", () => {
+      if (!hairBowLoop) return;
+      if (document.hidden) {
+        hairBowLoop.stop();
+      } else if (activeTab === "overview" && activeOverviewSub === "appearance") {
+        hairBowLoop.start();
+      }
     });
 
     window.addEventListener("resize", positionRedThread);
@@ -122,13 +157,12 @@ window.MainController = (function () {
   }
 
   /* ---------------------------------------------------------
-     3. CHIẾC NƠ LỤA 3D BUỘC XÉO GÓC PHẢI CỦA THẺ MÁI TÓC
-        (NẰM ĐÈ LÊN TRÊN MẶT THẺ & ĐỔ BÓNG XUỐNG CHỮ)
+     3. CHIẾC NƠ LỤA 3D TRÊN THẺ MÁI TÓC (CÓ DỪNG / CHẠY LẠI)
      --------------------------------------------------------- */
   function initHairBowEffect(host) {
-    if (appearanceCleanup) {
-      appearanceCleanup();
-      appearanceCleanup = null;
+    if (hairBowLoop) {
+      hairBowLoop.destroy();
+      hairBowLoop = null;
     }
 
     const hairTile = host.querySelector(".mood-tile--hair");
@@ -136,6 +170,7 @@ window.MainController = (function () {
     if (!hairCanvas) return;
 
     const hCtx = hairCanvas.getContext("2d");
+    if (!hCtx) return;
     const size = 148;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     hairCanvas.width = Math.floor(size * dpr);
@@ -234,7 +269,6 @@ window.MainController = (function () {
       const kx = 104;
       const ky = 34;
 
-      /* 1. Dải dây buộc xéo góc trên phải */
       const strapPts = [];
       for (let i = 0; i <= 18; i++) {
         const s = i / 18;
@@ -245,7 +279,6 @@ window.MainController = (function () {
       }
       drawMiniSilk(strapPts, false, 0);
 
-      /* 2. Hai vòng nơ phồng mềm nổi rõ hai bên dây xéo */
       const swayLoop = Math.sin(t * 1.5) * (0.9 + hairHoverBlend * 1.2);
       const loopL = sampleCubic(
         { x: kx, y: ky },
@@ -266,7 +299,6 @@ window.MainController = (function () {
       drawMiniSilk(loopL, true, 0);
       drawMiniSilk(loopR, true, 0);
 
-      /* 3. Hai đuôi lụa mềm đung đưa che tự nhiên lên phía trên mặt thẻ */
       const tailA = [];
       const tailB = [];
       for (let i = 0; i <= 20; i++) {
@@ -288,7 +320,6 @@ window.MainController = (function () {
       drawMiniSilk(tailA, false, 0.55);
       drawMiniSilk(tailB, false, -0.55);
 
-      /* 4. Nút thắt giữa */
       drawMiniSilk([
         { x: kx - 4, y: ky - 3.5, w: 8 },
         { x: kx, y: ky, w: 9.2 },
@@ -297,72 +328,111 @@ window.MainController = (function () {
     }
 
     function frame(now) {
-      if (activeTab === "overview" && activeOverviewSub === "appearance") {
-        drawHairBow(now);
+      if (activeTab !== "overview" || activeOverviewSub !== "appearance" || document.hidden) {
+        rafId = null;
+        return;
       }
+      drawHairBow(now);
       rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (rafId !== null) return;
+      if (activeTab !== "overview" || activeOverviewSub !== "appearance" || document.hidden) return;
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     }
 
     function onHairEnter() { hairHover = true; }
     function onHairLeave() { hairHover = false; }
 
-    rafId = requestAnimationFrame(frame);
+    function destroy() {
+      stop();
+      if (hairTile) {
+        hairTile.removeEventListener("mouseenter", onHairEnter);
+        hairTile.removeEventListener("mouseleave", onHairLeave);
+      }
+    }
+
     if (hairTile) {
       hairTile.addEventListener("mouseenter", onHairEnter);
       hairTile.addEventListener("mouseleave", onHairLeave);
     }
 
-    appearanceCleanup = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      if (hairTile) {
-        hairTile.removeEventListener("mouseenter", onHairEnter);
-        hairTile.removeEventListener("mouseleave", onHairLeave);
-      }
-    };
+    hairBowLoop = { start, stop, destroy };
+    start();
   }
 
   /* ---------------------------------------------------------
-     4. MỤC 1 (PHẦN CHÍNH): ĐỊNH DANH · DIỆN MẠO · PHONG CÁCH
+     4. MỤC 1 (PHẦN CHÍNH): GIỮ NGUYÊN HOÀN TOÀN
      --------------------------------------------------------- */
   function renderOverviewSubpanel(sub) {
     const host = document.getElementById("overview-subpanel-host");
     if (!host) return;
 
-    if (appearanceCleanup) {
-      appearanceCleanup();
-      appearanceCleanup = null;
+    if (hairBowLoop) {
+      hairBowLoop.destroy();
+      hairBowLoop = null;
     }
 
     const ov = data.overview;
 
     if (sub === "identity") {
+      const idData = ov.identity;
+      const hasSourceUrl = idData.portraitSourceUrl && idData.portraitSourceUrl.trim() !== "";
+      const sourceHtml = hasSourceUrl
+        ? `<a class="identity-portrait-source" href="${idData.portraitSourceUrl}" target="_blank" rel="noopener noreferrer">Nguồn ảnh: ${idData.portraitSourceLabel || "Tensor"} ↗</a>`
+        : `<span class="identity-portrait-source">Nguồn ảnh: ${idData.portraitSourceLabel || "Tensor"}</span>`;
+
       host.innerHTML = `
-        <blockquote class="identity-quote">“${ov.identity.quote}”</blockquote>
-        <div class="strands-list">
-          ${ov.identity.strands.map((st, idx) => `
-            <div class="strand-item ${idx === 0 ? "is-open" : ""}">
-              <button class="strand-trigger" type="button">
-                <span class="strand-heading">${st.title}</span>
-                <span class="strand-plus" aria-hidden="true"></span>
-              </button>
-              <div class="strand-body-wrap">
-                <div class="strand-body-inner">
-                  <div class="strand-copy">
-                    ${st.pair ? `
-                      <div class="strand-pair">
-                        ${st.pair.map((p) => `
-                          <div>
-                            <span class="ed-item-label">${p.label}</span>
-                            <p>${p.text}</p>
-                          </div>
-                        `).join("")}
-                      </div>
-                    ` : `<p>${st.text}</p>`}
-                  </div>
+        <div class="identity-spread">
+          <div class="identity-portrait-col">
+            <div class="identity-portrait-stack">
+              <div class="identity-portrait-mat">
+                <div class="identity-portrait-frame">
+                  <img src="${idData.portrait}" alt="${idData.portraitAlt || "Chân dung minh họa Yến Thừa An"}">
                 </div>
               </div>
             </div>
-          `).join("")}
+            ${sourceHtml}
+            <p class="identity-portrait-note">${idData.portraitNote || ""}</p>
+          </div>
+
+          <div class="identity-info-col">
+            <blockquote class="identity-quote">“${idData.quote}”</blockquote>
+            <div class="strands-list">
+              ${idData.strands.map((st, idx) => `
+                <div class="strand-item ${idx === 0 ? "is-open" : ""}">
+                  <button class="strand-trigger" type="button">
+                    <span class="strand-heading">${st.title}</span>
+                    <span class="strand-plus" aria-hidden="true"></span>
+                  </button>
+                  <div class="strand-body-wrap">
+                    <div class="strand-body-inner">
+                      <div class="strand-copy">
+                        ${st.pair ? `
+                          <div class="strand-pair">
+                            ${st.pair.map((p) => `
+                              <div>
+                                <span class="ed-item-label">${p.label}</span>
+                                <p>${p.text}</p>
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : `<p>${st.text}</p>`}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
         </div>
       `;
 
@@ -376,7 +446,8 @@ window.MainController = (function () {
         });
       });
     } else if (sub === "appearance") {
-      const eyesText = ov.appearance.eyes || "Đôi mắt màu xanh dương nhạt nằm dưới hàng mi dày. Bình thường luôn vương ý cười hòa nhã, lúc thả lỏng một mình ánh nhìn lại có nét bình thản hơi mơ màng.";
+      const skinText = ov.appearance.skin || "";
+      const eyesText = ov.appearance.eyes || "";
       const hairText = ov.appearance.hair || "";
 
       host.innerHTML = `
@@ -549,7 +620,7 @@ window.MainController = (function () {
   }
 
   /* ---------------------------------------------------------
-     5. MỤC 1 (PHẦN DƯỚI): DẢI ÁNH SÁNG CHÂN TRỜI 24 GIỜ KÉO MƯỢT
+     5. MỤC 1 (PHẦN DƯỚI): DẢI ÁNH SÁNG CHÂN TRỜI 24 GIỜ
      --------------------------------------------------------- */
   function findSlotIndexByMinutes(mins) {
     const list = data.schedule;
@@ -689,28 +760,124 @@ window.MainController = (function () {
   }
 
   /* ---------------------------------------------------------
-     6. MỤC 2, 3, 4 (GIỮ HOẠT ĐỘNG ỔN ĐỊNH ĐỂ TINH CHỈNH TỪNG MỤC)
+     6. MỤC 2: BỐI CẢNH · TINH LAN (XẤP BƯU THIẾP A2)
      --------------------------------------------------------- */
-  function renderBlueprintStage(placeId) {
-    const stage = document.getElementById("place-blueprint-stage");
-    const place = data.places.find((p) => p.id === placeId) || data.places[0];
+  function attachImageFallback(imgEl, frameEl) {
+    if (!imgEl || !frameEl) return;
+    imgEl.addEventListener("error", () => {
+      frameEl.classList.add("is-img-missing");
+    });
+  }
+
+  function writePlaceDossier(placeId) {
+    const stage = document.getElementById("place-deck-stage");
+    const list = data.places;
+    const idx = Math.max(0, list.findIndex((p) => p.id === placeId));
+    const place = list[idx];
     if (!stage || !place) return;
 
+    const metaA = splitMeta(place.metaA);
+    const metaB = splitMeta(place.metaB);
+    const curStr = pad2(idx + 1);
+    const totalStr = pad2(list.length);
+    const imgSrc = place.image || `assets/images/place-${place.id}.png`;
+
     stage.innerHTML = `
-      <div class="stage-atmosphere stage-atmosphere--${place.id}"></div>
-      <div class="blueprint-inner">
-        <p class="blueprint-coord">${place.code}</p>
-        <h2 class="blueprint-title">${place.name}</h2>
-        <p class="blueprint-sub">${place.subtitle}</p>
-        <div class="blueprint-divider"></div>
-        <p class="blueprint-desc">${place.desc}</p>
+      <figure class="spotlight-postcard">
+        <div class="postcard-art-frame">
+          <img src="${imgSrc}" alt="${place.name} — ${place.subtitle}">
+          <div class="postcard-art-fallback" aria-hidden="true">
+            <span class="fallback-zh" lang="zh-Hans">${place.zh}</span>
+            <span class="fallback-note">${place.name}</span>
+          </div>
+        </div>
+        <figcaption class="spotlight-postcard-foot">
+          <span>THƯỢNG HẢI · 2027</span>
+          <span class="spotlight-postcard-zh" lang="zh-Hans">${place.zh}</span>
+        </figcaption>
+      </figure>
+
+      <div class="spotlight-sheet">
+        <div class="spotlight-postmark" aria-hidden="true">
+          <span class="spotlight-postmark-zh" lang="zh-Hans">${place.zh}</span>
+          <span class="spotlight-postmark-yr">2027</span>
+        </div>
+
+        <p class="dossier-coord">${place.code}</p>
+        <h3 class="dossier-title">${place.name}</h3>
+        <p class="dossier-subtitle">${place.subtitle}</p>
+        <div class="dossier-divider" aria-hidden="true"></div>
+        <p class="dossier-desc">${place.desc}</p>
+
+        <div class="spotlight-meta">
+          <div>
+            <span class="dossier-meta-label">${metaA.label}</span>
+            <p class="dossier-meta-value">${metaA.value}</p>
+          </div>
+          <div>
+            <span class="dossier-meta-label">${metaB.label}</span>
+            <p class="dossier-meta-value">${metaB.value}</p>
+          </div>
+        </div>
+
+        <div class="spotlight-controls">
+          <span class="spotlight-count">${curStr} / ${totalStr}</span>
+          <div class="dossier-pager">
+            <button class="pager-btn" type="button" data-place-step="-1" aria-label="Xem tấm bưu thiếp trước" title="Tấm trước">←</button>
+            <button class="pager-btn" type="button" data-place-step="1" aria-label="Xem tấm bưu thiếp tiếp theo" title="Tấm tiếp theo">→</button>
+          </div>
+        </div>
       </div>
-      <div class="blueprint-footer">
-        <span>${place.metaA}</span>
-        <span>${place.metaB}</span>
-      </div>
-      <span class="blueprint-watermark" aria-hidden="true" lang="zh-Hans">${place.zh}</span>
     `;
+
+    attachImageFallback(
+      stage.querySelector(".postcard-art-frame img"),
+      stage.querySelector(".postcard-art-frame")
+    );
+
+    stage.querySelectorAll("[data-place-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = Number(btn.dataset.placeStep);
+        const nextIdx = (idx + step + list.length) % list.length;
+        selectPlace(list[nextIdx].id, true);
+      });
+    });
+  }
+
+  function selectPlace(placeId, animate = true) {
+    if (animate && placeId === activePlaceId) return;
+    activePlaceId = placeId;
+
+    const fanDeck = document.getElementById("places-fan-deck");
+    if (fanDeck) {
+      fanDeck.querySelectorAll(".fan-card").forEach((card) => {
+        const on = card.dataset.place === activePlaceId;
+        card.classList.toggle("is-active", on);
+        card.setAttribute("aria-pressed", String(on));
+        if (on && animate && window.matchMedia("(max-width: 680px)").matches) {
+          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      });
+    }
+
+    const stage = document.getElementById("place-deck-stage");
+    if (!stage) return;
+
+    if (!animate) {
+      writePlaceDossier(activePlaceId);
+      return;
+    }
+
+    clearTimeout(placeSwapTimer);
+    stage.classList.add("is-drawing");
+    placeSwapTimer = setTimeout(() => {
+      writePlaceDossier(activePlaceId);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stage.classList.remove("is-drawing");
+        });
+      });
+    }, 165);
   }
 
   function initWorldSection() {
@@ -721,160 +888,785 @@ window.MainController = (function () {
     subBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const sub = btn.dataset.worldSub;
-        subBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.worldSub === sub));
-        if (placesView) placesView.hidden = sub !== "places";
-        if (artistsView) artistsView.hidden = sub !== "artists";
+        subBtns.forEach((b) => {
+          const on = b.dataset.worldSub === sub;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+
+        if (placesView) {
+          placesView.hidden = sub !== "places";
+          placesView.classList.toggle("is-active", sub === "places");
+        }
+        if (artistsView) {
+          artistsView.hidden = sub !== "artists";
+          artistsView.classList.toggle("is-active", sub === "artists");
+        }
+
+        requestAnimationFrame(positionRedThread);
       });
     });
 
-    const axisList = document.getElementById("places-axis-list");
-    if (axisList) {
-      axisList.innerHTML = data.places.map((p) => `
-        <li>
-          <button class="place-axis-btn ${p.id === activePlaceId ? "is-active" : ""}" type="button" data-place="${p.id}">
-            <span class="place-axis-code">${p.code}</span>
-            <span class="place-axis-name">${p.name}</span>
+    const fanDeck = document.getElementById("places-fan-deck");
+    if (fanDeck) {
+      const list = data.places;
+      const mid = (list.length - 1) / 2;
+
+      fanDeck.innerHTML = list.map((p, idx) => {
+        const d = idx - mid;
+        const abs = Math.abs(d);
+        const tilt = idx % 2 === 0 ? -1.4 : 1.4;
+        const imgSrc = p.image || `assets/images/place-${p.id}.png`;
+        const isActive = p.id === activePlaceId;
+
+        return `
+          <button
+            class="fan-card ${isActive ? "is-active" : ""}"
+            type="button"
+            role="listitem"
+            data-place="${p.id}"
+            aria-pressed="${isActive}"
+            aria-label="Rút tấm bưu thiếp ${p.name}"
+            style="--d: ${d}; --abs: ${abs}; --tilt: ${tilt};"
+          >
+            <div class="fan-art-frame">
+              <img src="${imgSrc}" alt="" loading="lazy">
+              <div class="postcard-art-fallback" aria-hidden="true">
+                <span class="fallback-zh" lang="zh-Hans">${p.zh}</span>
+              </div>
+            </div>
+            <div class="fan-card-meta">
+              <span class="fan-card-name">${p.name}</span>
+              <span class="fan-card-num">${pad2(idx + 1)}</span>
+            </div>
           </button>
-        </li>
-      `).join("");
+        `;
+      }).join("");
 
-      axisList.querySelectorAll(".place-axis-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activePlaceId = btn.dataset.place;
-          axisList.querySelectorAll(".place-axis-btn").forEach((b) => {
-            b.classList.toggle("is-active", b.dataset.place === activePlaceId);
-          });
-          renderBlueprintStage(activePlaceId);
+      fanDeck.querySelectorAll(".fan-card").forEach((card) => {
+        attachImageFallback(
+          card.querySelector(".fan-art-frame img"),
+          card.querySelector(".fan-art-frame")
+        );
+
+        card.addEventListener("click", () => {
+          selectPlace(card.dataset.place, true);
         });
       });
 
-      renderBlueprintStage(activePlaceId);
-    }
-
-    const rosterGrid = document.getElementById("artists-roster-grid");
-    if (rosterGrid) {
-      rosterGrid.classList.add("has-focus");
-      rosterGrid.innerHTML = data.artists.map((col, colIdx) => `
-        <div class="roster-col">
-          <div class="roster-col-head">
-            <h3 class="roster-col-title">${col.group}</h3>
-            <span class="roster-col-sub">${col.subtitle}</span>
-          </div>
-          <ul class="roster-list">
-            ${col.members.map((m, mIdx) => `
-              <li class="roster-item ${colIdx === 0 && mIdx === 0 ? "is-open" : ""}">
-                <button class="roster-row-btn" type="button">
-                  <span class="roster-name-wrap">
-                    <i class="roster-dot"></i>
-                    <span class="roster-name">${m.name}</span>
-                  </span>
-                  <span class="roster-age">${m.age}</span>
-                </button>
-                <p class="roster-note">${m.note}</p>
-              </li>
-            `).join("")}
-          </ul>
-        </div>
-      `).join("");
-
-      rosterGrid.querySelectorAll(".roster-row-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = btn.closest(".roster-item");
-          if (!item) return;
-          const wasOpen = item.classList.contains("is-open");
-          rosterGrid.querySelectorAll(".roster-item.is-open").forEach((el) => el.classList.remove("is-open"));
-          if (!wasOpen) {
-            item.classList.add("is-open");
-            rosterGrid.classList.add("has-focus");
-          } else {
-            rosterGrid.classList.remove("has-focus");
-          }
-        });
-      });
+      selectPlace(activePlaceId, false);
     }
   }
 
-  function updateRelationsReader() {
-    const zhEl = document.getElementById("rel-zh");
-    const nameEl = document.getElementById("rel-name-vi");
-    const metaEl = document.getElementById("rel-meta");
-    const subtabsEl = document.getElementById("rel-subtabs");
-    const contentEl = document.getElementById("rel-content");
-    const trioBtn = document.getElementById("trio-matrix-btn");
+  const rosterGrid = document.getElementById("artists-roster-grid");
+    if (rosterGrid && data.artists.length >= 3) {
+      const thoiDu = data.artists[0];
+      const soVan = data.artists[1];
+      const solo = data.artists[2];
 
-    const primaryPaths = document.querySelectorAll(".thread-primary");
-    const secondaryPaths = document.querySelectorAll(".thread-secondary");
-    const nodes = document.querySelectorAll(".constellation-node");
+      let vinylIdx = 0;
+      let passIdx = 0;
+      let vinylSwapTimer = null;
 
-    if (trioBtn) trioBtn.classList.toggle("is-active", showingTrioMatrix);
+      let staffSwapTimer = null;
+      const notePitches = [16, 48, 32, 8];
+      const firstSoVan = soVan.members[0];
 
-    if (showingTrioMatrix) {
-      nodes.forEach((n) => n.classList.remove("is-selected"));
-      primaryPaths.forEach((p) => p.classList.remove("is-highlighted"));
-      secondaryPaths.forEach((p) => p.classList.add("is-highlighted"));
-
-      if (zhEl) zhEl.textContent = "关系网";
-      if (nameEl) nameEl.textContent = "Liên kết nội bộ";
-      if (metaEl) metaEl.textContent = "Quan hệ giữa Hứa Kỳ Niên, Lâm Tiểu Mễ cùng Hứa Duật Thâm";
-      if (subtabsEl) subtabsEl.hidden = true;
-      if (contentEl) {
-        contentEl.innerHTML = data.relations.trio.map((t) => `
-          <div class="trio-item">
-            <span class="trio-pair">${t.pair}</span>
-            <p>${t.text}</p>
-          </div>
-        `).join("");
+      function getAuteurEmblem(idx) {
+        if (idx === 0) {
+          /* Khung phim điện ảnh mảnh */
+          return `
+            <svg class="auteur-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="1.5"></rect>
+              <path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"></path>
+            </svg>
+          `;
+        }
+        if (idx === 1) {
+          /* Ngôi sao bốn cánh tối giản */
+          return `
+            <svg class="auteur-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3c.6 4.4 4.6 8.4 9 9-4.4.6-8.4 4.6-9 9-.6-4.4-4.6-8.4-9-9 4.4-.6 8.4-4.6 9-9z"></path>
+            </svg>
+          `;
+        }
+        /* Sóng âm tối giản */
+        return `
+          <svg class="auteur-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 10v4M8 7v10M12 4v16M16 7.5v9M20 10.5v3"></path>
+          </svg>
+        `;
       }
-      return;
+
+      const firstThoiDu = thoiDu.members[0];
+
+      rosterGrid.innerHTML = `
+        <!-- 01. THỜI DƯ: BÌA ĐĨA THAN & TRACKLIST -->
+        <section class="artist-exhibit">
+          <div class="exhibit-head">
+            <div class="exhibit-title-group">
+              <span class="exhibit-num">01 · NHÓM NHẠC NAM</span>
+              <h3 class="exhibit-title">${thoiDu.group}</h3>
+            </div>
+            <span class="exhibit-sub">${thoiDu.subtitle}</span>
+          </div>
+
+          <div class="vinyl-showcase">
+            <div id="vinyl-stage" class="vinyl-stage">
+              <div class="vinyl-disc" aria-hidden="true">
+                <div class="vinyl-disc-sheen"></div>
+                <div class="vinyl-label">
+                  <span id="vinyl-label-num" class="vinyl-label-num">01</span>
+                  <span class="vinyl-label-hole"></span>
+                  <span class="vinyl-label-brand">TINH LAN</span>
+                </div>
+              </div>
+
+              <svg class="vinyl-tonearm" viewBox="0 0 62 112" fill="none" aria-hidden="true">
+                <circle cx="48" cy="18" r="8" fill="var(--card-active-bg)" stroke="var(--hairline-strong)" stroke-width="1.4"></circle>
+                <circle cx="48" cy="18" r="3" fill="var(--accent-primary)"></circle>
+                <path d="M48 18 L43 72 L25 96" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <rect x="19" y="92" width="11" height="7" rx="1.2" transform="rotate(-38 25 96)" fill="var(--ink-primary)"></rect>
+              </svg>
+
+              <div class="vinyl-sleeve">
+                <div class="sleeve-top">
+                  <span>TINH LAN</span>
+                  <span>2027</span>
+                </div>
+                <div class="sleeve-center">
+                  <span class="sleeve-kicker">BẢN THU ĐẦU TIÊN</span>
+                  <strong class="sleeve-name">Thời<br>Dư</strong>
+                </div>
+                <div class="sleeve-lines" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="vinyl-tracks-pane">
+              <ul class="vinyl-tracklist" role="tablist" aria-label="Thành viên nhóm Thời Dư">
+                ${thoiDu.members.map((m, idx) => `
+                  <li>
+                    <button
+                      class="vinyl-track-btn ${idx === 0 ? "is-active" : ""}"
+                      type="button"
+                      role="tab"
+                      aria-selected="${idx === 0}"
+                      data-vinyl-idx="${idx}"
+                    >
+                      <span class="track-left">
+                        <span class="track-num">${pad2(idx + 1)}</span>
+                        <span class="track-name">${m.name}</span>
+                      </span>
+                      <span class="track-right">
+                        <span>${m.age}</span>
+                        <i class="track-dot" aria-hidden="true"></i>
+                      </span>
+                    </button>
+                  </li>
+                `).join("")}
+              </ul>
+
+              <div id="vinyl-liner-note" class="vinyl-liner-note" aria-live="polite">
+                <div class="liner-head">
+                  <strong id="liner-name" class="liner-name">${firstThoiDu.name}</strong>
+                  <span id="liner-tag" class="liner-tag">BẢN THU 01 · ${firstThoiDu.age}</span>
+                </div>
+                <p id="liner-desc" class="liner-desc">${firstThoiDu.note}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. SƠ VÃN: KHUÔNG NHẠC 5 DÒNG VÀ 4 NỐT NHẠC ĐƠN -->
+        <section class="artist-exhibit">
+          <div class="exhibit-head">
+            <div class="exhibit-title-group">
+              <span class="exhibit-num">02 · NHÓM NHẠC NỮ</span>
+              <h3 class="exhibit-title">${soVan.group}</h3>
+            </div>
+            <span class="exhibit-sub">${soVan.subtitle}</span>
+          </div>
+
+          <div class="staff-showcase">
+            <div class="staff-stage">
+              <svg class="staff-clef" viewBox="0 0 40 90" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M 23 64 C 14 63, 12 52, 19 47 C 26 42, 32 49, 30 57 C 28 65, 16 68, 10 60 C 5 52, 9 40, 19 32 C 27 25, 29 14, 24 8 C 19 4, 15 11, 17 20 L 24 72 C 25 80, 19 85, 14 82 C 11 80, 12 75, 15 76"></path>
+                <circle cx="15" cy="76.5" r="2.2" fill="currentColor" stroke="none"></circle>
+              </svg>
+
+              <span class="staff-barline-end" aria-hidden="true"></span>
+              <div class="staff-lines" aria-hidden="true"></div>
+
+              <div class="staff-notes-row" role="tablist" aria-label="Thành viên nhóm Sơ Vãn">
+                ${soVan.members.map((m, idx) => {
+                  const isActive = idx === 0;
+                  const pitchY = notePitches[idx % notePitches.length];
+                  return `
+                    <button
+                      class="staff-note-btn ${isActive ? "is-active" : ""}"
+                      type="button"
+                      role="tab"
+                      aria-selected="${isActive}"
+                      data-pass-idx="${idx}"
+                      aria-label="Chọn nốt nhạc ${m.name}"
+                      style="--pitch-y: ${pitchY}px;"
+                    >
+                      <span class="staff-note-anchor" aria-hidden="true">
+                        <span class="staff-note-drop"></span>
+                        <svg class="staff-note-svg" viewBox="0 0 40 60" fill="none">
+                          <ellipse cx="15" cy="48" rx="8.2" ry="5.8" transform="rotate(-20 15 48)" fill="currentColor"></ellipse>
+                          <line x1="22.2" y1="46" x2="22.2" y2="7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+                          <path d="M22.2 7 C24 14, 34 18, 33.2 29.5 C31.6 24, 27.2 20, 22.2 17 Z" fill="currentColor"></path>
+                        </svg>
+                      </span>
+                      <span class="staff-note-label">
+                        <span class="staff-note-num">${pad2(idx + 1)}</span>
+                        <span class="staff-note-name">${m.name}</span>
+                      </span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <p class="staff-hint">Chạm vào từng nốt nhạc để xem thông tin thành viên</p>
+
+            <div id="staff-note-card" class="staff-note-card" aria-live="polite">
+              <div class="staff-card-head">
+                <h4 id="staff-card-title" class="staff-card-title">${firstSoVan.name}</h4>
+                <span id="staff-card-meta" class="staff-card-meta">NỐT 01 · ${firstSoVan.age}</span>
+              </div>
+              <p id="staff-card-desc" class="staff-card-desc">${firstSoVan.note}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. NGHỆ SĨ ĐỘC LẬP: 3 BÌA HỒ SƠ KỊCH BẢN VÀ ÂM NHẠC -->
+        <section class="artist-exhibit">
+          <div class="exhibit-head">
+            <div class="exhibit-title-group">
+              <span class="exhibit-num">03 · HOẠT ĐỘNG ĐỘC LẬP</span>
+              <h3 class="exhibit-title">${solo.group}</h3>
+            </div>
+            <span class="exhibit-sub">${solo.subtitle}</span>
+          </div>
+
+          <div class="auteur-grid">
+            ${solo.members.map((m, idx) => `
+              <article class="auteur-card">
+                <div>
+                  <div class="auteur-top">
+                    <span class="auteur-code">HỒ SƠ ${pad2(idx + 1)} · 2027</span>
+                    ${getAuteurEmblem(idx)}
+                  </div>
+                  <div style="margin-top: 14px;">
+                    <h4 class="auteur-name">${m.name}</h4>
+                    <span class="auteur-age">${m.age}</span>
+                  </div>
+                  <div class="auteur-divider" aria-hidden="true"></div>
+                  <p class="auteur-note">${m.note}</p>
+                </div>
+                <span class="auteur-foot">TINH LAN MEDIA</span>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      /* Tương tác đổi track trên đĩa than Thời Dư */
+      const vinylStage = document.getElementById("vinyl-stage");
+      const labelNumEl = document.getElementById("vinyl-label-num");
+      const linerEl = document.getElementById("vinyl-liner-note");
+      const linerNameEl = document.getElementById("liner-name");
+      const linerTagEl = document.getElementById("liner-tag");
+      const linerDescEl = document.getElementById("liner-desc");
+
+      rosterGrid.querySelectorAll(".vinyl-track-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextIdx = Number(btn.dataset.vinylIdx);
+          if (nextIdx === vinylIdx) return;
+          vinylIdx = nextIdx;
+          const member = thoiDu.members[vinylIdx];
+
+          rosterGrid.querySelectorAll(".vinyl-track-btn").forEach((b) => {
+            const on = Number(b.dataset.vinylIdx) === vinylIdx;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+
+          clearTimeout(vinylSwapTimer);
+          if (vinylStage) vinylStage.classList.add("is-changing");
+          if (linerEl) linerEl.classList.add("is-switching");
+
+          vinylSwapTimer = setTimeout(() => {
+            if (labelNumEl) labelNumEl.textContent = pad2(vinylIdx + 1);
+            if (linerNameEl) linerNameEl.textContent = member.name;
+            if (linerTagEl) linerTagEl.textContent = `BẢN THU ${pad2(vinylIdx + 1)} · ${member.age}`;
+            if (linerDescEl) linerDescEl.textContent = member.note;
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                if (vinylStage) vinylStage.classList.remove("is-changing");
+                if (linerEl) linerEl.classList.remove("is-switching");
+              });
+            });
+          }, 190);
+        });
+      });
+
+      /* Tương tác chọn nốt nhạc Sơ Vãn */
+      const staffBtns = rosterGrid.querySelectorAll(".staff-note-btn");
+      const staffCard = document.getElementById("staff-note-card");
+      const staffTitleEl = document.getElementById("staff-card-title");
+      const staffMetaEl = document.getElementById("staff-card-meta");
+      const staffDescEl = document.getElementById("staff-card-desc");
+
+      staffBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextIdx = Number(btn.dataset.passIdx);
+          if (nextIdx === passIdx) return;
+          passIdx = nextIdx;
+          const member = soVan.members[passIdx];
+
+          staffBtns.forEach((b) => {
+            const on = Number(b.dataset.passIdx) === passIdx;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+
+          clearTimeout(staffSwapTimer);
+          if (staffCard) staffCard.classList.add("is-switching");
+
+          staffSwapTimer = setTimeout(() => {
+            if (staffTitleEl) staffTitleEl.textContent = member.name;
+            if (staffMetaEl) staffMetaEl.textContent = `NỐT ${pad2(passIdx + 1)} · ${member.age}`;
+            if (staffDescEl) staffDescEl.textContent = member.note;
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                if (staffCard) staffCard.classList.remove("is-switching");
+              });
+            });
+          }, 160);
+        });
+      });
     }
 
-    const person = data.relations[activeRelId];
-    if (!person) return;
+  /* ---------------------------------------------------------
+     7. MỤC 3: VÒNG QUAN HỆ (KHUNG GỌN · ĐƯỜNG KẺ VÀNG ĐỒNG)
+     --------------------------------------------------------- */
+  const REL_ORDER = ["ky-nien", "tieu-me", "duat-tham"];
+  let modalMode = null; // null | "person" | "trio"
+  let modalSubSwapTimer = null;
+  let modalCardSwapTimer = null;
+  let tieuMeShift = "day";
+  let shiftSwapTimer = null;
 
-    nodes.forEach((n) => n.classList.toggle("is-selected", n.dataset.rel === activeRelId));
-    primaryPaths.forEach((p) => p.classList.toggle("is-highlighted", p.dataset.target === activeRelId));
-    secondaryPaths.forEach((p) => p.classList.remove("is-highlighted"));
+  function highlightMapThreads(targetId) {
+    const hasTarget = Boolean(targetId);
 
-    if (zhEl) zhEl.textContent = person.zh;
-    if (nameEl) nameEl.textContent = person.name;
-    if (metaEl) metaEl.textContent = person.meta;
-    if (subtabsEl) subtabsEl.hidden = false;
-    if (contentEl) {
-      contentEl.innerHTML = `<p>${activeRelSub === "info" ? person.info : person.bond}</p>`;
-    }
+    document.querySelectorAll(".rel-line").forEach((line) => {
+      const on = hasTarget && line.dataset.target === targetId;
+      line.classList.toggle("is-hot", on);
+      line.classList.toggle("is-dim", hasTarget && !on);
+    });
+
+    document.querySelectorAll(".rel-edge-pill").forEach((pill) => {
+      const on = hasTarget && pill.dataset.target === targetId;
+      pill.classList.toggle("is-hot", on);
+      pill.classList.toggle("is-dim", hasTarget && !on);
+    });
   }
 
-  function initRelationsSection() {
-    const nodes = document.querySelectorAll(".constellation-node");
-    const subBtns = document.querySelectorAll(".rel-subtab-btn");
-    const trioBtn = document.getElementById("trio-matrix-btn");
+  function syncModalThreadInstant() {
+    const thread = document.getElementById("modal-subtab-thread");
+    const activeBtn = document.querySelector(".modal-subtab-btn.is-active");
+    if (!thread || !activeBtn || activeBtn.offsetWidth === 0) return;
 
-    nodes.forEach((node) => {
-      node.addEventListener("click", () => {
-        showingTrioMatrix = false;
-        activeRelId = node.dataset.rel;
-        updateRelationsReader();
-      });
+    const prevTransition = thread.style.transition;
+    thread.style.transition = "none";
+    thread.style.width = `${activeBtn.offsetWidth}px`;
+    thread.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    void thread.offsetWidth;
+    thread.style.transition = prevTransition || "";
+  }
+
+  function renderModalPerson(relId, enterDir = 0) {
+    const contentHost = document.getElementById("rel-modal-content");
+    const dialog = document.getElementById("rel-modal-dialog");
+    const person = data.relations[relId];
+    if (!contentHost || !dialog || !person) return;
+
+    dialog.classList.remove("is-trio");
+    const idx = REL_ORDER.indexOf(relId);
+    const hasAltShift = relId === "tieu-me" && Boolean(person.nightImage);
+    const isNightShift = hasAltShift && tieuMeShift === "night";
+
+    const hasUrl = person.sourceUrl && person.sourceUrl.trim() !== "";
+    const sourceHtml = hasUrl
+      ? `<a class="idcard-source" href="${person.sourceUrl}" target="_blank" rel="noopener noreferrer">Nguồn ảnh: ${person.sourceLabel || "Tensor"} ↗</a>`
+      : `<span class="idcard-source">Nguồn ảnh: ${person.sourceLabel || "Tensor"}</span>`;
+
+    const curBadge = isNightShift ? person.nightBadge : person.badge;
+    const curSeal = isNightShift ? person.nightSeal : (person.seal || person.zh);
+    const curMeta = isNightShift ? person.nightMeta : person.meta;
+
+    const photoHtml = hasAltShift
+      ? `
+        <button id="tieu-me-stack-btn" class="idcard-photo-stack" type="button" aria-label="Chạm để tráo giữa ảnh ban ngày và ảnh bartender ca đêm">
+          <div class="idcard-stacked-mat ${isNightShift ? "is-back" : "is-front"}" data-shift-layer="day">
+            <div class="idcard-portrait-frame">
+              <img src="${person.image}" alt="Chân dung ban ngày ${person.name}" style="object-position: ${person.cardPos || "50% 28%"};">
+              <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">${person.zh.charAt(0)}</span>
+            </div>
+          </div>
+          <div class="idcard-stacked-mat ${isNightShift ? "is-front" : "is-back"}" data-shift-layer="night">
+            <div class="idcard-portrait-frame">
+              <img src="${person.nightImage}" alt="Chân dung bartender ca đêm ${person.name}" style="object-position: ${person.nightCardPos || "50% 22%"};">
+              <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">${person.nightSeal || "寄夜"}</span>
+            </div>
+          </div>
+        </button>
+        <button id="tieu-me-cue-btn" class="idcard-swap-cue" type="button">
+          ${isNightShift ? "↻ Chạm ảnh để về ban ngày" : "↻ Chạm ảnh để xem ca đêm"}
+        </button>
+      `
+      : `
+        <div class="idcard-portrait-mat">
+          <div class="idcard-portrait-frame">
+            <img src="${person.image}" alt="Chân dung minh họa ${person.name}" style="object-position: ${person.cardPos || "50% 22%"};">
+            <span class="rel-avatar-fallback" aria-hidden="true" lang="zh-Hans">${person.zh.charAt(0)}</span>
+          </div>
+        </div>
+      `;
+
+    const enterClass = enterDir > 0 ? "is-enter-right" : enterDir < 0 ? "is-enter-left" : "";
+
+    contentHost.innerHTML = `
+      <div id="idcard-sheet" class="idcard-sheet ${enterClass}" data-rel-card="${relId}">
+        <span id="idcard-watermark" class="idcard-watermark" aria-hidden="true" lang="zh-Hans">${curSeal}</span>
+
+        <div class="idcard-photo-col">
+          ${photoHtml}
+          ${sourceHtml}
+          <p class="idcard-source-note">${person.sourceNote || ""}</p>
+        </div>
+
+        <div class="idcard-info-col">
+          <div>
+            <span id="idcard-badge" class="idcard-badge">${curBadge || ""}</span>
+            <div class="idcard-name-row">
+              <h3 id="modal-name-vi" class="idcard-name">${person.name}</h3>
+              <span class="idcard-zh" lang="zh-Hans">${person.zh}</span>
+            </div>
+            <p id="idcard-meta" class="idcard-meta">${curMeta}</p>
+
+            <div class="idcard-specs">
+              <div>
+                <span class="idcard-spec-label">Nơi ở</span>
+                <p class="idcard-spec-value">${person.residence || ""}</p>
+              </div>
+              <div>
+                <span class="idcard-spec-label">Mạng xã hội</span>
+                <p class="idcard-spec-value">${person.social || ""}</p>
+              </div>
+            </div>
+
+            <div class="idcard-tabs" role="tablist" aria-label="Chi tiết nhân vật">
+              <button class="modal-subtab-btn ${activeRelSub === "info" ? "is-active" : ""}" type="button" role="tab" aria-selected="${activeRelSub === "info"}" data-modal-sub="info">Thông tin</button>
+              <button class="modal-subtab-btn ${activeRelSub === "bond" ? "is-active" : ""}" type="button" role="tab" aria-selected="${activeRelSub === "bond"}" data-modal-sub="bond">Mối liên kết</button>
+              <span id="modal-subtab-thread" class="subtab-thread" aria-hidden="true"></span>
+            </div>
+
+            <p id="idcard-copy" class="idcard-copy">${activeRelSub === "info" ? person.info : person.bond}</p>
+          </div>
+
+          <div class="idcard-foot">
+            <span class="idcard-count">${pad2(idx + 1)} / ${pad2(REL_ORDER.length)}</span>
+            <div class="idcard-nav-btns">
+              <button class="pager-btn" type="button" data-card-step="-1" aria-label="Xem thẻ trước" title="Thẻ trước">←</button>
+              <button class="pager-btn" type="button" data-card-step="1" aria-label="Xem thẻ tiếp theo" title="Thẻ tiếp theo">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    contentHost.querySelectorAll(".idcard-portrait-frame").forEach((frame) => {
+      const img = frame.querySelector("img");
+      if (img) {
+        img.addEventListener("error", () => frame.classList.add("is-img-missing"));
+      }
     });
+
+    /* Tráo chồng 2 tấm ảnh thẻ Ban ngày / Bartender ca đêm của Tiểu Mễ */
+    if (hasAltShift) {
+      const stackBtn = document.getElementById("tieu-me-stack-btn");
+      const cueBtn = document.getElementById("tieu-me-cue-btn");
+      const badgeEl = document.getElementById("idcard-badge");
+      const sealEl = document.getElementById("idcard-watermark");
+      const metaEl = document.getElementById("idcard-meta");
+      let isShuffling = false;
+
+      function toggleShift() {
+        if (!stackBtn || isShuffling) return;
+        isShuffling = true;
+        tieuMeShift = tieuMeShift === "day" ? "night" : "day";
+        const toNight = tieuMeShift === "night";
+
+        stackBtn.classList.add("is-shuffling");
+        if (badgeEl) badgeEl.style.opacity = "0";
+        if (metaEl) metaEl.style.opacity = "0";
+        if (sealEl) sealEl.style.opacity = "0";
+
+        clearTimeout(shiftSwapTimer);
+        shiftSwapTimer = setTimeout(() => {
+          const dayMat = stackBtn.querySelector('[data-shift-layer="day"]');
+          const nightMat = stackBtn.querySelector('[data-shift-layer="night"]');
+
+          if (dayMat) {
+            dayMat.classList.toggle("is-front", !toNight);
+            dayMat.classList.toggle("is-back", toNight);
+          }
+          if (nightMat) {
+            nightMat.classList.toggle("is-front", toNight);
+            nightMat.classList.toggle("is-back", !toNight);
+          }
+
+          if (badgeEl) badgeEl.textContent = toNight ? person.nightBadge : person.badge;
+          if (sealEl) sealEl.textContent = toNight ? person.nightSeal : (person.seal || person.zh);
+          if (metaEl) metaEl.textContent = toNight ? person.nightMeta : person.meta;
+          if (cueBtn) {
+            cueBtn.textContent = toNight
+              ? "↻ Chạm ảnh để về ban ngày"
+              : "↻ Chạm ảnh để xem ca đêm";
+          }
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stackBtn.classList.remove("is-shuffling");
+              if (badgeEl) badgeEl.style.opacity = "";
+              if (metaEl) metaEl.style.opacity = "";
+              if (sealEl) sealEl.style.opacity = "";
+              setTimeout(() => { isShuffling = false; }, 220);
+            });
+          });
+        }, 190);
+      }
+
+      if (stackBtn) stackBtn.addEventListener("click", toggleShift);
+      if (cueBtn) cueBtn.addEventListener("click", toggleShift);
+    }
+
+    const subBtns = contentHost.querySelectorAll(".modal-subtab-btn");
+    const copyEl = document.getElementById("idcard-copy");
 
     subBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeRelSub = btn.dataset.relSub;
-        subBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.relSub === activeRelSub));
-        updateRelationsReader();
+        const nextSub = btn.dataset.modalSub;
+        if (nextSub === activeRelSub) return;
+        activeRelSub = nextSub;
+
+        subBtns.forEach((b) => {
+          const on = b.dataset.modalSub === activeRelSub;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        requestAnimationFrame(() => moveThread("modal-subtab-thread", ".modal-subtab-btn.is-active"));
+
+        if (!copyEl) return;
+        clearTimeout(modalSubSwapTimer);
+        copyEl.classList.add("is-switching");
+        modalSubSwapTimer = setTimeout(() => {
+          copyEl.textContent = activeRelSub === "info" ? person.info : person.bond;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => copyEl.classList.remove("is-switching"));
+          });
+        }, 140);
       });
     });
 
+    contentHost.querySelectorAll("[data-card-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = Number(btn.dataset.cardStep);
+        const nextIdx = (idx + step + REL_ORDER.length) % REL_ORDER.length;
+        switchModalPerson(REL_ORDER[nextIdx], step);
+      });
+    });
+
+    /* Căn sẵn vạch đỏ ngay trước khi thẻ mới lướt vào */
+    syncModalThreadInstant();
+
+    if (enterDir !== 0) {
+      const newSheet = document.getElementById("idcard-sheet");
+      if (newSheet) {
+        void newSheet.offsetWidth;
+        requestAnimationFrame(() => {
+          newSheet.classList.remove("is-enter-left", "is-enter-right");
+        });
+      }
+    }
+  }
+
+  function switchModalPerson(nextId, dir = 1) {
+    const sheet = document.getElementById("idcard-sheet");
+    activeRelId = nextId;
+    highlightMapThreads(activeRelId);
+
+    if (!sheet) {
+      renderModalPerson(nextId, dir);
+      return;
+    }
+
+    clearTimeout(modalCardSwapTimer);
+    sheet.classList.remove("is-exit-left", "is-exit-right", "is-enter-left", "is-enter-right");
+    sheet.classList.add(dir >= 0 ? "is-exit-left" : "is-exit-right");
+
+    modalCardSwapTimer = setTimeout(() => {
+      renderModalPerson(nextId, dir);
+    }, 175);
+  }
+
+  function renderModalTrio() {
+    const contentHost = document.getElementById("rel-modal-content");
+    const dialog = document.getElementById("rel-modal-dialog");
+    if (!contentHost || !dialog) return;
+
+    dialog.classList.add("is-trio");
+    contentHost.innerHTML = `
+      <div class="trio-sheet">
+        <div class="trio-sheet-head">
+          <span class="trio-sheet-zh" lang="zh-Hans">关系网</span>
+          <h3 id="modal-name-vi" class="trio-sheet-title">Liên kết giữa ba người</h3>
+          <p class="trio-sheet-sub">Quan hệ chéo giữa Hứa Kỳ Niên, Lâm Tiểu Mễ cùng Hứa Duật Thâm</p>
+        </div>
+        <div class="trio-list">
+          ${data.relations.trio.map((t) => `
+            <div class="trio-item">
+              <span class="trio-pair">${t.pair}</span>
+              <p class="trio-text">${t.text}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function openRelModal(mode, relId = null) {
+    const modal = document.getElementById("rel-modal");
+    if (!modal) return;
+
+    modalMode = mode;
+    showingTrioMatrix = mode === "trio";
+
+    if (mode === "trio") {
+      highlightMapThreads(null);
+      renderModalTrio();
+    } else {
+      activeRelId = relId || activeRelId || "ky-nien";
+      activeRelSub = "info";
+      highlightMapThreads(activeRelId);
+      renderModalPerson(activeRelId, 0);
+    }
+
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    /* Đợi 1 khung hình để modal có kích thước thật rồi căn chính xác vạch đỏ */
+    requestAnimationFrame(() => {
+      if (mode === "person") syncModalThreadInstant();
+      requestAnimationFrame(() => {
+        modal.classList.add("is-open");
+      });
+    });
+  }
+
+  function closeRelModal() {
+    const modal = document.getElementById("rel-modal");
+    if (!modal || modal.hidden) return;
+
+    clearTimeout(modalCardSwapTimer);
+    clearTimeout(modalSubSwapTimer);
+    clearTimeout(shiftSwapTimer);
+
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    modalMode = null;
+    showingTrioMatrix = false;
+    highlightMapThreads(null);
+
+    setTimeout(() => {
+      if (!modal.classList.contains("is-open")) {
+        modal.hidden = true;
+      }
+    }, 260);
+  }
+
+  function initRelationsSection() {
+    const nodeBtns = document.querySelectorAll(".rel-node--person");
+    const trioBtn = document.getElementById("trio-matrix-btn");
+    const modal = document.getElementById("rel-modal");
+    const closeBtn = document.getElementById("rel-modal-close");
+
+    /* Tải sẵn ảnh ngầm để chuyển thẻ không bị chớp trắng */
+    REL_ORDER.forEach((id) => {
+      const p = data.relations[id];
+      if (!p) return;
+      if (p.image) { const i = new Image(); i.src = p.image; }
+      if (p.nightImage) { const i = new Image(); i.src = p.nightImage; }
+    });
+
+    document.querySelectorAll(".rel-avatar").forEach((wrap) => {
+      const img = wrap.querySelector("img");
+      if (!img) return;
+      img.addEventListener("error", () => wrap.classList.add("is-img-missing"));
+    });
+
+    nodeBtns.forEach((btn) => {
+      const relId = btn.dataset.rel;
+      btn.addEventListener("mouseenter", () => {
+        if (!modalMode) highlightMapThreads(relId);
+      });
+      btn.addEventListener("mouseleave", () => {
+        if (!modalMode) highlightMapThreads(null);
+      });
+      btn.addEventListener("click", () => openRelModal("person", relId));
+    });
+
     if (trioBtn) {
-      trioBtn.addEventListener("click", () => {
-        showingTrioMatrix = !showingTrioMatrix;
-        updateRelationsReader();
+      trioBtn.addEventListener("click", () => openRelModal("trio"));
+    }
+
+    if (closeBtn) closeBtn.addEventListener("click", closeRelModal);
+
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target && e.target.dataset && e.target.dataset.closeModal === "true") {
+          closeRelModal();
+        }
       });
     }
 
-    updateRelationsReader();
+    document.addEventListener("keydown", (e) => {
+      if (!modalMode) return;
+      if (e.key === "Escape") {
+        closeRelModal();
+      } else if (modalMode === "person" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        const dir = e.key === "ArrowRight" ? 1 : -1;
+        const curIdx = REL_ORDER.indexOf(activeRelId);
+        const nextIdx = (curIdx + dir + REL_ORDER.length) % REL_ORDER.length;
+        switchModalPerson(REL_ORDER[nextIdx], dir);
+      }
+    });
   }
 
+  /* ---------------------------------------------------------
+     8. MỤC 4: LÂM XUYÊN ĐÌNH (THIẾT KẾ MỚI)
+     --------------------------------------------------------- */
   function getCatSilhouetteSvg(id) {
     if (id === "tranchau") {
       return `
@@ -905,16 +1697,29 @@ window.MainController = (function () {
     subBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const sub = btn.dataset.homeSub;
-        subBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.homeSub === sub));
-        if (catsView) catsView.hidden = sub !== "cats";
-        if (routineView) routineView.hidden = sub !== "routine";
+        subBtns.forEach((b) => {
+          const on = b.dataset.homeSub === sub;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+
+        if (catsView) {
+          catsView.hidden = sub !== "cats";
+          catsView.classList.toggle("is-active", sub === "cats");
+        }
+        if (routineView) {
+          routineView.hidden = sub !== "routine";
+          routineView.classList.toggle("is-active", sub === "routine");
+        }
+
+        requestAnimationFrame(positionRedThread);
       });
     });
 
     const catsGrid = document.getElementById("cats-polaroid-grid");
     if (catsGrid) {
       catsGrid.innerHTML = data.home.cats.map((cat) => `
-        <button class="cat-card" type="button" aria-label="Lật thẻ xem tính cách bé ${cat.name}">
+        <button class="cat-card" type="button" aria-label="Lật thẻ xem tính cách bé ${cat.name}" aria-pressed="false">
           <div class="cat-card-inner">
             <div class="cat-card-front">
               <span class="washi-tape washi-tape--${cat.id}" aria-hidden="true"></span>
@@ -946,7 +1751,8 @@ window.MainController = (function () {
 
       catsGrid.querySelectorAll(".cat-card").forEach((card) => {
         card.addEventListener("click", () => {
-          card.classList.toggle("is-flipped");
+          const flipped = card.classList.toggle("is-flipped");
+          card.setAttribute("aria-pressed", String(flipped));
         });
       });
     }
@@ -957,10 +1763,11 @@ window.MainController = (function () {
       const right = data.home.routineRight;
 
       notebook.innerHTML = `
-        <div class="notebook-page">
-          <h3 class="notebook-page-title">${left.title}</h3>
+        <section class="journal-page">
+          <span class="journal-kicker">01 · SINH HOẠT</span>
+          <h3 class="journal-page-title">${left.title}</h3>
           ${left.entries.map((e) => `
-            <div class="notebook-entry">
+            <div class="journal-entry">
               <span class="ed-item-label">${e.label}</span>
               <p class="ed-item-text">${e.text}</p>
             </div>
@@ -969,22 +1776,24 @@ window.MainController = (function () {
             <div class="dusk-art"></div>
             <span class="dusk-caption">Hoàng hôn sông Hoàng Phố</span>
           </div>
-        </div>
-        <div class="notebook-page">
-          <h3 class="notebook-page-title">${right.title}</h3>
+        </section>
+
+        <section class="journal-page">
+          <span class="journal-kicker">02 · ẨM THỰC</span>
+          <h3 class="journal-page-title">${right.title}</h3>
           ${right.entries.map((e) => `
-            <div class="notebook-entry">
+            <div class="journal-entry">
               <span class="ed-item-label">${e.label}</span>
               <p class="ed-item-text">${e.text}</p>
             </div>
           `).join("")}
-          <div class="notebook-entry">
+          <div class="journal-entry">
             <span class="ed-item-label">Phố ẩm thực đêm Thượng Hải</span>
             <div class="food-stamps">
               ${right.dishes.map((dish) => `<span class="food-stamp">${dish}</span>`).join("")}
             </div>
           </div>
-        </div>
+        </section>
       `;
     }
   }
@@ -997,6 +1806,7 @@ window.MainController = (function () {
     initWorldSection();
     initRelationsSection();
     initHomeSection();
+    requestAnimationFrame(positionRedThread);
   }
 
   return { init };

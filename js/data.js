@@ -63,7 +63,12 @@ window.CHARACTER_DATA = {
 
   overview: {
     identity: {
-      quote: "Trầm tĩnh, lý trí, thực tế, ít lời. Ngoài mặt hòa nhã, giữ khoảng cách rõ rệt.",
+      portrait: "assets/images/yen-thua-an.png",
+      portraitAlt: "Chân dung minh họa Yến Thừa An",
+      portraitSourceLabel: "Tensor",
+      portraitSourceUrl: "https://tensor.art/images/1012615171106996001?post_id=1012615165738228813&source_id=mDS3pl3nlkizrfIqbnnz8BkgAyLW", // Dán link nguồn ảnh Tensor vào giữa dấu ngoặc kép này
+      portraitNote: "Hình ảnh chỉ mang tính chất minh họa ... vì ysz không có năng khiếu tạo ảnh AI.",
+      quote: "Chuyện công việc để mai rồi nói. Bây giờ tôi phải về pha sữa cho ba đứa nhỏ ở nhà rồi.",
       strands: [
         {
           id: "status",
@@ -81,7 +86,10 @@ window.CHARACTER_DATA = {
         {
           id: "principles",
           title: "Tính khí và nguyên tắc công việc",
-          text: "Trong công việc phân minh, hết lòng bảo vệ nghệ sĩ có năng lực, kiên quyết nói không với quy tắc ngầm bẩn."
+          pair: [
+            { label: "Tính khí", text: "Trầm tĩnh, lý trí, thực tế, ít lời. Ngoài mặt hòa nhã, giữ khoảng cách rõ rệt." },
+            { label: "Nguyên tắc công việc", text: "Trong công việc phân minh, hết lòng bảo vệ nghệ sĩ có năng lực, kiên quyết nói không với quy tắc ngầm bẩn." }
+          ]
         }
       ]
     },
@@ -180,7 +188,8 @@ window.CHARACTER_DATA = {
 
   places: [
     {
-      id: "tinh-lan",
+      id: "tinh-lan", 
+      image: "assets/images/place-tinh-lan.png",
       code: "TẦNG 20 · PHÙ QUANG",
       name: "Tinh Lan Media",
       zh: "星澜",
@@ -191,6 +200,7 @@ window.CHARACTER_DATA = {
     },
     {
       id: "ky-da",
+      image: "assets/images/place-ky-da.png",
       code: "KHU TRUNG TÂM",
       name: "Ký Dạ Lounge",
       zh: "寄夜",
@@ -201,6 +211,7 @@ window.CHARACTER_DATA = {
     },
     {
       id: "hua-thi",
+      image: "assets/images/place-hua-thi.png",
       code: "PHỐ ĐÔNG",
       name: "Tập đoàn Hứa Thị",
       zh: "衡序",
@@ -211,6 +222,7 @@ window.CHARACTER_DATA = {
     },
     {
       id: "lam-xuyen-dinh",
+      image: "assets/images/place-lam-xuyen-dinh.png",
       code: "SÔNG HOÀNG PHỐ",
       name: "Khu căn hộ Lâm Xuyên Đình",
       zh: "临川",
@@ -221,6 +233,7 @@ window.CHARACTER_DATA = {
     },
     {
       id: "thuong-hai",
+      image: "assets/images/place-thuong-hai.png",
       code: "ĐÔ THỊ 2027",
       name: "Nhịp sống Thượng Hải",
       zh: "上海",
@@ -267,21 +280,56 @@ window.CHARACTER_DATA = {
     "ky-nien": {
       name: "Hứa Kỳ Niên",
       zh: "许祈年",
-      meta: "30 tuổi · Nam · Chủ chuỗi Ký Dạ Lounge kiêm nhà đầu tư thiên thần",
+      seal: "寄夜",
+      badge: "KÝ DẠ LOUNGE · 01",
+      meta: "30 tuổi · Nam · 1 mét 86 · Chủ chuỗi Ký Dạ Lounge kiêm nhà đầu tư thiên thần",
+      residence: "Căn hộ Duplex gần Ký Dạ",
+      social: "Nian.",
+      image: "assets/images/rel-ky-nien.png",
+      avatarPos: "52% 24%",
+      cardPos: "50% 20%",
+      sourceLabel: "Tensor",
+      sourceUrl: "https://tensor.art/images/993012883459730201?post_id=993012877017280089&source_id=v1.tWmrNabDGK-xxbYc8VmkJL1drOII5Ncz8PaJpmxVgrA", // Dán link nguồn ảnh Hứa Kỳ Niên vào đây
+      sourceNote: "Hình ảnh chỉ mang tính chất minh họa.",
       info: "Con thứ nhà họ Hứa, tách ra gây dựng chuỗi Ký Dạ Lounge cùng danh mục đầu tư thiên thần. Phong thái phóng khoáng, sắc sảo, phong lưu, thích ăn đồ cay Tứ Xuyên.",
       bond: "Bạn thân chí cốt nhiều năm của Yến Thừa An. Trước mặt gã, anh bỏ bớt vẻ khách sáo thường ngày, nói chuyện thẳng thắn không vòng vo. Gã luôn dập thuốc lá cùng khử mùi sạch sẽ trước khi gặp anh hay ba chú mèo."
     },
     "tieu-me": {
       name: "Lâm Tiểu Mễ",
       zh: "林小米",
-      meta: "22 tuổi · Nữ · Trợ lý thực tập Tinh Lan Media",
+      seal: "星澜",
+      badge: "TINH LAN MEDIA · 02",
+      meta: "22 tuổi · Nữ · 1 mét 60 · Trợ lý thực tập Tinh Lan Media",
+      residence: "Ngõ cổ, sắp sang Tĩnh Hòa",
+      social: "林小米 · Xiaomi",
+      image: "assets/images/rel-tieu-me.png",
+      avatarPos: "52% 38%",
+      cardPos: "50% 28%",
+      nightImage: "assets/images/rel-tieu-me-night.png",
+      nightCardPos: "50% 22%",
+      nightBadge: "KÝ DẠ LOUNGE · CA ĐÊM",
+      nightSeal: "寄夜",
+      nightMeta: "22 tuổi · Nữ · 1 mét 60 · Nhân viên pha chế Ký Dạ Lounge",
+      sourceLabel: "Tensor",
+      sourceUrl: "https://tensor.art/images/1012615171106996001?post_id=1012615165738228813&source_id=mDS3pl3nlkizrfIqbnnz8BkgAyLW", // Dán link nguồn ảnh Lâm Tiểu Mễ vào đây
+      sourceNote: "Hình ảnh chỉ mang tính chất minh họa.",
       info: "Ban ngày làm trợ lý thực tập điều phối lịch trình tại Tinh Lan Media với diện mạo tươi sáng, ban đêm làm nhân viên pha chế tại Ký Dạ Lounge đầy sắc sảo. Sống cùng bà nội Lâm Thuý Hoa, nấu cơm nhà rất ngon.",
       bond: "Được Yến Thừa An trân trọng hoàn cảnh hai bà cháu, nhẹ nhàng tạo điều kiện công việc ổn định, đồng thời được Hứa Kỳ Niên che chắn chu đáo ở ca làm đêm."
     },
     "duat-tham": {
       name: "Hứa Duật Thâm",
       zh: "许聿深",
-      meta: "35 tuổi · Nam · Chủ tịch Tập đoàn Hứa Thị",
+      seal: "衡序",
+      badge: "TẬP ĐOÀN HỨA THỊ · 03",
+      meta: "35 tuổi · Nam · 1 mét 88 · Chủ tịch Tập đoàn Hứa Thị",
+      residence: "Biệt thự Tùng Tự",
+      social: "许聿深 (ảnh cốc trà)",
+      image: "assets/images/rel-duat-tham.png",
+      avatarPos: "54% 26%",
+      cardPos: "52% 20%",
+      sourceLabel: "Tensor",
+      sourceUrl: "https://tensor.art/images/993012883459730201?post_id=993012877017280089&source_id=v1.tWmrNabDGK-xxbYc8VmkJL1drOII5Ncz8PaJpmxVgrA", // Dán link nguồn ảnh Hứa Duật Thâm vào đây
+      sourceNote: "Hình ảnh chỉ mang tính chất minh họa.",
       info: "Anh trai ruột của Hứa Kỳ Niên, người đứng đầu đế chế Hứa Thị tại Phố Đông. Phong thái trầm ổn, đoan chính, mang khí chất thương nhân lâu đời, luôn giữ vẻ bình tĩnh tiết chế.",
       bond: "Giữ sự tôn trọng ngang tầm đối với bản lĩnh sạch sẽ của Yến Thừa An, không can thiệp sâu vào đời sống riêng tư của anh."
     },

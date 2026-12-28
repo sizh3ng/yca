@@ -14,3 +14,76 @@
   pointer-events: none;
   transition-delay: 0.16s, 0s;
 }
+
+/* =========================================================
+   HIỆU ỨNG CHUYỂN CẢNH TỪ BÌA 3D SANG TRANG CHÍNH
+   ========================================================= */
+.cover-view.is-untying .cover-hint-wrap {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  transition-duration: 0.22s;
+}
+
+/* Làm mờ song song ngay từ lúc bắt đầu zoom, rồi tan êm sang trang chính */
+.cover-view.is-untying {
+  filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0.16s, 0s;
+}
+
+/* =========================================================
+   HIỆU ỨNG CHUYỂN CẢNH MỤC 2, 3, 4
+   ========================================================= */
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subviewReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes silkRuleDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pearlHalo {
+  0%, 100% {
+    box-shadow: 0 0 0 5px var(--thread-halo);
+  }
+  50% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
