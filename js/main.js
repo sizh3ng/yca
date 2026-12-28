@@ -101,38 +101,119 @@ window.MainController = (function () {
 
   function initMainTabs() {
     const tabBtns = document.querySelectorAll(".main-tab-btn");
+    const mobileItems = document.querySelectorAll(".paper-menu-item");
     const panels = document.querySelectorAll(".main-panel");
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const paperMenu = document.getElementById("mobile-paper-menu");
+    const topbar = document.querySelector(".floating-topbar");
 
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        if (!target || target === activeTab) return;
-        activeTab = target;
+    function setMobileMenuOpen(open) {
+      if (!menuBtn || !paperMenu) return;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Đóng danh mục trang" : "Mở danh mục trang");
+      paperMenu.classList.toggle("is-open", open);
+      paperMenu.setAttribute("aria-hidden", String(!open));
+    }
 
-        tabBtns.forEach((b) => {
-          const on = b.dataset.tab === target;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
+    let tabSwapTimer = null;
 
+    function activateTab(target) {
+      if (!target || target === activeTab) return;
+      const visiblePanel = Array.from(panels).find((p) => !p.hidden);
+      const nextPanel = document.querySelector(`.main-panel[data-panel="${target}"]`);
+      activeTab = target;
+
+      /* Sợi chỉ đỏ trên topbar trượt ngay lập tức cho nhạy tay */
+      tabBtns.forEach((b) => {
+        const on = b.dataset.tab === target;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+
+      mobileItems.forEach((m) => {
+        m.classList.toggle("is-active", m.dataset.mobileTab === target);
+      });
+
+      requestAnimationFrame(positionRedThread);
+
+      /* Dừng vòng lặp nơ lụa khi rời Mục 1 và chạy lại khi quay về */
+      if (target === "overview") {
+        if (hairBowLoop) hairBowLoop.start();
+      } else {
+        if (hairBowLoop) hairBowLoop.stop();
+      }
+
+      clearTimeout(tabSwapTimer);
+      panels.forEach((p) => {
+        p.classList.remove("is-leaving", "is-entering");
+        if (p !== visiblePanel && p !== nextPanel) {
+          p.hidden = true;
+          p.classList.remove("is-active");
+        }
+      });
+
+      if (visiblePanel) {
+        visiblePanel.classList.add("is-leaving");
+      }
+
+      tabSwapTimer = setTimeout(() => {
         panels.forEach((p) => {
           const match = p.dataset.panel === target;
+          p.classList.remove("is-leaving");
           p.hidden = !match;
           p.classList.toggle("is-active", match);
         });
 
-        /* Dừng vòng lặp nơ lụa khi rời Mục 1 và chạy lại khi quay về */
-        if (target === "overview") {
-          if (hairBowLoop) hairBowLoop.start();
-        } else {
-          if (hairBowLoop) hairBowLoop.stop();
+        /* Kéo về đầu trang để không bị cụt tiêu đề dưới topbar */
+        if (window.scrollY > 24) {
+          window.scrollTo(0, 0);
+        }
+
+        if (nextPanel) {
+          nextPanel.classList.add("is-entering");
+          void nextPanel.offsetWidth;
+          requestAnimationFrame(() => {
+            nextPanel.classList.remove("is-entering");
+          });
         }
 
         requestAnimationFrame(positionRedThread);
+      }, 135);
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    });
+
+    mobileItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        activateTab(item.dataset.mobileTab);
+        setMobileMenuOpen(false);
       });
     });
 
-    /* Tạm dừng nơ lụa khi người dùng chuyển sang tab trình duyệt khác */
+    if (menuBtn && paperMenu) {
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = paperMenu.classList.contains("is-open");
+        setMobileMenuOpen(!isOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!paperMenu.classList.contains("is-open")) return;
+        if (topbar && !topbar.contains(e.target)) {
+          setMobileMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && paperMenu.classList.contains("is-open")) {
+          setMobileMenuOpen(false);
+        }
+      });
+    }
+
+    /* Tạm dừng nơ lụa khi chuyển sang tab trình duyệt khác */
     document.addEventListener("visibilitychange", () => {
       if (!hairBowLoop) return;
       if (document.hidden) {
@@ -142,7 +223,11 @@ window.MainController = (function () {
       }
     });
 
-    window.addEventListener("resize", positionRedThread);
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) setMobileMenuOpen(false);
+      positionRedThread();
+    });
+
     requestAnimationFrame(positionRedThread);
 
     const mainView = document.getElementById("main-view");
@@ -1667,32 +1752,21 @@ window.MainController = (function () {
   /* ---------------------------------------------------------
      8. MỤC 4: LÂM XUYÊN ĐÌNH (THIẾT KẾ MỚI)
      --------------------------------------------------------- */
-  function getCatSilhouetteSvg(id) {
-    if (id === "tranchau") {
-      return `
-        <svg class="cat-silhouette-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M34 32 L38 18 L47 27 Q54 25 60 27 L68 18 L71 32 Q77 40 73 50 Q78 65 73 78 Q60 83 45 81 Q31 79 27 65 Q23 50 32 42 Q30 36 34 32 Z M26 70 Q15 65 18 54 Q21 47 28 53" />
-        </svg>
-      `;
-    }
-    if (id === "banhbao") {
-      return `
-        <svg class="cat-silhouette-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M26 76 Q22 52 34 40 Q32 25 40 16 L48 26 Q55 24 61 26 L69 16 Q76 26 72 41 Q82 54 76 76 Q58 83 26 76 Z M76 74 Q89 68 85 52 Q82 42 74 49" />
-        </svg>
-      `;
-    }
-    return `
-      <svg class="cat-silhouette-svg" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M28 77 Q25 56 36 44 Q33 28 38 17 L48 28 Q54 26 61 29 L70 16 Q76 28 70 43 Q78 58 72 77 Q52 82 28 77 Z M29 73 Q14 58 21 40 Q25 32 32 41" />
-      </svg>
-    `;
-  }
-
+  /* ---------------------------------------------------------
+     8. MỤC 4: LÂM XUYÊN ĐÌNH (THẺ MÈO MÀU NƯỚC + HÓA ĐƠN PHỐ ĐÊM)
+     --------------------------------------------------------- */
   function initHomeSection() {
     const subBtns = document.querySelectorAll(".home-subtab-btn");
     const catsView = document.getElementById("home-cats-view");
     const routineView = document.getElementById("home-routine-view");
+
+    /* Tải trước ảnh 3 bé mèo và cặp ảnh sông Hoàng Phố */
+    data.home.cats.forEach((c) => {
+      if (c.image) { const img = new Image(); img.src = c.image; }
+    });
+    (data.home.gallery || []).forEach((g) => {
+      if (g.image) { const img = new Image(); img.src = g.image; }
+    });
 
     subBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1716,38 +1790,57 @@ window.MainController = (function () {
       });
     });
 
+    /* --- 4A: 3 thẻ lật Polaroid cho 3 bé mèo --- */
     const catsGrid = document.getElementById("cats-polaroid-grid");
     if (catsGrid) {
-      catsGrid.innerHTML = data.home.cats.map((cat) => `
+      catsGrid.innerHTML = data.home.cats.map((cat, idx) => `
         <button class="cat-card" type="button" aria-label="Lật thẻ xem tính cách bé ${cat.name}" aria-pressed="false">
           <div class="cat-card-inner">
             <div class="cat-card-front">
               <span class="washi-tape washi-tape--${cat.id}" aria-hidden="true"></span>
+              ${cat.bubble ? `<span class="cat-meow-bubble" aria-hidden="true">${cat.bubble}</span>` : ""}
+
               <div class="cat-photo-frame cat-photo-frame--${cat.id}">
-                ${getCatSilhouetteSvg(cat.id)}
-                <span class="cat-coat-tag">${cat.coat}</span>
-              </div>
-              <div>
-                <div class="cat-front-footer">
-                  <strong class="cat-name">${cat.name}</strong>
-                  <span class="cat-gender">${cat.gender}</span>
+                <img src="${cat.image}" alt="Tranh màu nước bé mèo ${cat.name}" loading="lazy">
+                <div class="cat-photo-fallback" aria-hidden="true">
+                  <strong>${cat.name}</strong>
+                  <span>${cat.coat}</span>
                 </div>
+              </div>
+
+              <div class="cat-front-info">
+                <div class="cat-name-row">
+                  <strong class="cat-name">${cat.name}</strong>
+                  <span class="cat-coat-tag">${cat.coat}</span>
+                </div>
+                <span class="cat-gender">${cat.gender}</span>
                 <p class="cat-flip-cue">Chạm để lật xem tính cách</p>
               </div>
             </div>
 
             <div class="cat-card-back">
-              <span class="washi-tape washi-tape--${cat.id}" aria-hidden="true"></span>
-              <div class="cat-back-head">
-                <strong class="cat-name">${cat.name}</strong>
-                <p class="cat-back-breed">${cat.breed} · ${cat.gender}</p>
+              <div>
+                <div class="cat-back-head">
+                  <span class="cat-back-num" aria-hidden="true">${pad2(idx + 1)}</span>
+                  <strong class="cat-name">${cat.name}</strong>
+                  <p class="cat-back-breed">${cat.breed}</p>
+                  <span class="cat-back-gender">${cat.gender}</span>
+                </div>
+                <p class="cat-back-desc">${cat.desc}</p>
               </div>
-              <p class="cat-back-desc">${cat.desc}</p>
-              <span class="cat-flip-cue">Chạm lại để úp thẻ</span>
+              <div class="cat-back-foot">
+                <span>Chạm lại để úp thẻ</span>
+                <span class="cat-back-coat">${cat.coat}</span>
+              </div>
             </div>
           </div>
         </button>
       `).join("");
+
+      catsGrid.querySelectorAll(".cat-photo-frame").forEach((frame) => {
+        const img = frame.querySelector("img");
+        if (img) img.addEventListener("error", () => frame.classList.add("is-img-missing"));
+      });
 
       catsGrid.querySelectorAll(".cat-card").forEach((card) => {
         card.addEventListener("click", () => {
@@ -1757,44 +1850,315 @@ window.MainController = (function () {
       });
     }
 
+    /* --- 4B: Cuốn nhật ký 3 trang bằng nhau, lật trang 3D & crossfade ảnh --- */
     const notebook = document.getElementById("notebook-spread");
     if (notebook) {
       const left = data.home.routineLeft;
       const right = data.home.routineRight;
+      const gallery = data.home.gallery || [];
+      const stampedDishes = new Set(right.defaultStamped || []);
 
+      const TOTAL_PAGES = 3;
+      let curPageIdx = 0;
+      let activePhotoIdx = 0;
+      let isTurning = false;
+
+      const entryByIdx = (i) => left.entries[i] || { label: "", text: "" };
+
+      function buildPageInner(pageIdx) {
+        /* Trang 01: Gộp Nếp sống hằng ngày + Khẩu vị và ly nước quen */
+        if (pageIdx === 0) {
+          const e0 = entryByIdx(0);
+          const e2 = entryByIdx(2);
+          const e3 = entryByIdx(3);
+          return `
+            <div class="diary-page-head">
+              <span class="diary-running-title">Lâm Xuyên Đình · Nhật ký</span>
+              <span class="diary-page-tag">TRANG 01</span>
+            </div>
+            <div class="diary-page-body">
+              <h3 class="diary-heading">Nếp sống và Khẩu vị</h3>
+
+              <div class="diary-entry">
+                <span class="ed-item-label">${e0.label}</span>
+                <p class="ed-item-text">${e0.text}</p>
+              </div>
+
+              <div class="diary-mini-grid">
+                <div class="diary-entry">
+                  <span class="ed-item-label">${e2.label}</span>
+                  <p class="ed-item-text">${e2.text}</p>
+                </div>
+                <div class="diary-entry">
+                  <span class="ed-item-label">${e3.label}</span>
+                  <p class="ed-item-text">${e3.text}</p>
+                </div>
+                <div class="diary-entry">
+                  <span class="ed-item-label">Nguyên tắc bữa chính</span>
+                  <p class="ed-item-text">${right.principle}</p>
+                </div>
+                <div class="diary-entry">
+                  <span class="ed-item-label">Đồ uống ưa thích</span>
+                  <p class="ed-item-text">${right.drink}</p>
+                </div>
+              </div>
+
+              <p class="diary-whisper">“Ăn vặt ngoài đường lúc nào cũng giữ giấy ăn sạch sẽ rồi mới đi tiếp.”</p>
+            </div>
+            <div class="diary-page-foot">
+              <span>Chạm vào trang để lật tiếp</span>
+              <span>01 / ${pad2(TOTAL_PAGES)}</span>
+            </div>
+          `;
+        }
+
+        /* Trang 02: Cuộn ảnh bên sông (2 ảnh nằm sẵn chồng nhau để crossfade êm) */
+        if (pageIdx === 1) {
+          const e1 = entryByIdx(1);
+          const curPhoto = gallery[activePhotoIdx] || { caption: "" };
+          const hasTwo = gallery.length >= 2;
+          return `
+            <div class="diary-page-head">
+              <span class="diary-running-title">Lâm Xuyên Đình · Nhật ký</span>
+              <span class="diary-page-tag">TRANG 02</span>
+            </div>
+            <div class="diary-page-body">
+              <h3 class="diary-heading">Cuộn ảnh bên sông</h3>
+              <p class="diary-lead">${e1.text}</p>
+              <div class="diary-photo-box">
+                <div class="diary-photo-mat" data-diary-photo-toggle="true" role="button" tabindex="0" aria-label="Đổi ảnh sông Hoàng Phố">
+                  <div class="diary-photo-frame">
+                    ${gallery.map((g, i) => `
+                      <img
+                        src="${g.image}"
+                        alt="${g.alt}"
+                        data-photo-layer="${i}"
+                        class="${i === activePhotoIdx ? "is-shown" : ""}"
+                      >
+                    `).join("")}
+                  </div>
+                  <div class="diary-photo-cap">
+                    <span data-photo-caption="true">${curPhoto.caption}</span>
+                    <span data-photo-counter="true">${pad2(activePhotoIdx + 1)} / ${pad2(gallery.length || 1)}</span>
+                  </div>
+                </div>
+                ${hasTwo ? `
+                  <div class="diary-photo-switch" role="group" aria-label="Chọn ảnh phong cảnh">
+                    <button class="diary-photo-pill ${activePhotoIdx === 0 ? "is-active" : ""}" type="button" data-photo-select="0">Hoàng hôn</button>
+                    <button class="diary-photo-pill ${activePhotoIdx === 1 ? "is-active" : ""}" type="button" data-photo-select="1">Bình minh</button>
+                  </div>
+                ` : ""}
+                <p class="diary-photo-note">${data.home.galleryNote || ""}</p>
+              </div>
+            </div>
+            <div class="diary-page-foot">
+              <span>Chạm vào trang để lật tiếp</span>
+              <span>02 / ${pad2(TOTAL_PAGES)}</span>
+            </div>
+          `;
+        }
+
+        /* Trang 03: Trải dọc 1 cột 10 món ăn đêm */
+        return `
+          <div class="diary-page-head">
+            <span class="diary-running-title">Lâm Xuyên Đình · Nhật ký</span>
+            <span class="diary-page-tag">TRANG 03</span>
+          </div>
+          <div class="diary-page-body">
+            <div>
+              <h3 class="diary-heading diary-heading--compact">${right.title}</h3>
+              <p class="diary-lead" style="margin-top: 3px; font-size: 0.74rem; color: var(--ink-muted);">Chạm vào từng món để đánh dấu nhỏ</p>
+            </div>
+            <div class="diary-dishes-list">
+              ${right.dishes.map((dish, idx) => {
+                const stamped = stampedDishes.has(dish);
+                return `
+                  <button class="diary-dish-btn ${stamped ? "is-stamped" : ""}" type="button" data-dish-name="${dish}" aria-pressed="${stamped}">
+                    <span class="diary-dish-left">
+                      <span class="diary-dish-num">${pad2(idx + 1)}</span>
+                      <span class="diary-dish-name">${dish}</span>
+                    </span>
+                    <span class="diary-dish-star" aria-hidden="true">★</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <p class="diary-dishes-count">Đã đánh dấu <strong id="diary-dish-count">${stampedDishes.size}</strong> / ${right.dishes.length} món</p>
+          </div>
+          <div class="diary-page-foot">
+            <span>Trang cuối · Bấm quay lại để xem từ đầu</span>
+            <span>03 / ${pad2(TOTAL_PAGES)}</span>
+          </div>
+        `;
+      }
+
+      notebook.className = "diary-shell";
       notebook.innerHTML = `
-        <section class="journal-page">
-          <span class="journal-kicker">01 · SINH HOẠT</span>
-          <h3 class="journal-page-title">${left.title}</h3>
-          ${left.entries.map((e) => `
-            <div class="journal-entry">
-              <span class="ed-item-label">${e.label}</span>
-              <p class="ed-item-text">${e.text}</p>
-            </div>
-          `).join("")}
-          <div class="dusk-postcard" aria-hidden="true">
-            <div class="dusk-art"></div>
-            <span class="dusk-caption">Hoàng hôn sông Hoàng Phố</span>
+        <div class="diary-book-wrap">
+          <span class="diary-ribbon" aria-hidden="true"></span>
+          <div id="diary-stage" class="diary-stage">
+            <article id="diary-active-page" class="diary-page" aria-live="polite"></article>
           </div>
-        </section>
-
-        <section class="journal-page">
-          <span class="journal-kicker">02 · ẨM THỰC</span>
-          <h3 class="journal-page-title">${right.title}</h3>
-          ${right.entries.map((e) => `
-            <div class="journal-entry">
-              <span class="ed-item-label">${e.label}</span>
-              <p class="ed-item-text">${e.text}</p>
-            </div>
-          `).join("")}
-          <div class="journal-entry">
-            <span class="ed-item-label">Phố ẩm thực đêm Thượng Hải</span>
-            <div class="food-stamps">
-              ${right.dishes.map((dish) => `<span class="food-stamp">${dish}</span>`).join("")}
-            </div>
+        </div>
+        <div class="diary-controls">
+          <button id="diary-prev-btn" class="diary-nav-btn" type="button">← Trang trước</button>
+          <div id="diary-dots" class="diary-dots" role="tablist" aria-label="Chọn trang nhật ký">
+            ${Array.from({ length: TOTAL_PAGES }, (_, i) => `
+              <button class="diary-dot ${i === 0 ? "is-active" : ""}" type="button" data-page-dot="${i}" aria-label="Mở trang ${i + 1}"></button>
+            `).join("")}
           </div>
-        </section>
+          <button id="diary-next-btn" class="diary-nav-btn" type="button">Trang sau →</button>
+        </div>
       `;
+
+      const stageEl = document.getElementById("diary-stage");
+      const activePageEl = document.getElementById("diary-active-page");
+      const prevBtn = document.getElementById("diary-prev-btn");
+      const nextBtn = document.getElementById("diary-next-btn");
+      const dotBtns = notebook.querySelectorAll(".diary-dot");
+
+      function syncDiaryControls() {
+        if (prevBtn) prevBtn.disabled = curPageIdx === 0;
+        if (nextBtn) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = curPageIdx === TOTAL_PAGES - 1 ? "Về trang 01 ↺" : "Trang sau →";
+        }
+        dotBtns.forEach((d) => {
+          d.classList.toggle("is-active", Number(d.dataset.pageDot) === curPageIdx);
+        });
+      }
+
+      function applyPhotoIndex(pageEl, nextIdx) {
+        if (gallery.length < 2 || nextIdx === activePhotoIdx) return;
+        activePhotoIdx = nextIdx;
+
+        pageEl.querySelectorAll("[data-photo-layer]").forEach((img) => {
+          img.classList.toggle("is-shown", Number(img.dataset.photoLayer) === activePhotoIdx);
+        });
+
+        const capEl = pageEl.querySelector("[data-photo-caption]");
+        const cntEl = pageEl.querySelector("[data-photo-counter]");
+        if (capEl && gallery[activePhotoIdx]) capEl.textContent = gallery[activePhotoIdx].caption;
+        if (cntEl) cntEl.textContent = `${pad2(activePhotoIdx + 1)} / ${pad2(gallery.length)}`;
+
+        pageEl.querySelectorAll("[data-photo-select]").forEach((pill) => {
+          pill.classList.toggle("is-active", Number(pill.dataset.photoSelect) === activePhotoIdx);
+        });
+      }
+
+      function bindPageInteractions(pageEl) {
+        const photoMat = pageEl.querySelector("[data-diary-photo-toggle]");
+        if (photoMat) {
+          photoMat.addEventListener("click", (e) => {
+            e.stopPropagation();
+            applyPhotoIndex(pageEl, (activePhotoIdx + 1) % Math.max(1, gallery.length));
+          });
+        }
+
+        pageEl.querySelectorAll("[data-photo-select]").forEach((pill) => {
+          pill.addEventListener("click", (e) => {
+            e.stopPropagation();
+            applyPhotoIndex(pageEl, Number(pill.dataset.photoSelect));
+          });
+        });
+
+        pageEl.querySelectorAll(".diary-dish-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const dish = btn.dataset.dishName;
+            if (!dish) return;
+            if (stampedDishes.has(dish)) {
+              stampedDishes.delete(dish);
+              btn.classList.remove("is-stamped");
+              btn.setAttribute("aria-pressed", "false");
+            } else {
+              stampedDishes.add(dish);
+              btn.classList.add("is-stamped");
+              btn.setAttribute("aria-pressed", "true");
+            }
+            const cnt = pageEl.querySelector("#diary-dish-count");
+            if (cnt) cnt.textContent = String(stampedDishes.size);
+          });
+        });
+      }
+
+      function goToPage(nextIdx) {
+        if (isTurning || nextIdx === curPageIdx) return;
+        const forward = nextIdx > curPageIdx || (curPageIdx === TOTAL_PAGES - 1 && nextIdx === 0);
+        const targetIdx = (nextIdx + TOTAL_PAGES) % TOTAL_PAGES;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (reduced || !stageEl || !activePageEl) {
+          curPageIdx = targetIdx;
+          activePageEl.innerHTML = buildPageInner(curPageIdx);
+          bindPageInteractions(activePageEl);
+          syncDiaryControls();
+          return;
+        }
+
+        isTurning = true;
+
+        if (forward) {
+          const leaf = document.createElement("div");
+          leaf.className = "diary-page diary-turning-leaf";
+          leaf.setAttribute("aria-hidden", "true");
+          leaf.innerHTML = activePageEl.innerHTML;
+          stageEl.appendChild(leaf);
+
+          curPageIdx = targetIdx;
+          activePageEl.innerHTML = buildPageInner(curPageIdx);
+          activePageEl.classList.add("is-uncovering");
+          bindPageInteractions(activePageEl);
+          syncDiaryControls();
+
+          void leaf.offsetWidth;
+          void activePageEl.offsetWidth;
+          requestAnimationFrame(() => {
+            leaf.classList.add("is-flip-out");
+            activePageEl.classList.remove("is-uncovering");
+          });
+
+          setTimeout(() => {
+            leaf.remove();
+            isTurning = false;
+          }, 620);
+        } else {
+          const leaf = document.createElement("div");
+          leaf.className = "diary-page diary-turning-leaf is-flip-start";
+          leaf.setAttribute("aria-hidden", "true");
+          leaf.innerHTML = buildPageInner(targetIdx);
+          stageEl.appendChild(leaf);
+
+          void leaf.offsetWidth;
+          requestAnimationFrame(() => {
+            leaf.classList.remove("is-flip-start");
+            leaf.classList.add("is-flip-in");
+          });
+
+          setTimeout(() => {
+            curPageIdx = targetIdx;
+            activePageEl.innerHTML = buildPageInner(curPageIdx);
+            bindPageInteractions(activePageEl);
+            syncDiaryControls();
+            leaf.remove();
+            isTurning = false;
+          }, 600);
+        }
+      }
+
+      activePageEl.innerHTML = buildPageInner(0);
+      bindPageInteractions(activePageEl);
+      syncDiaryControls();
+
+      activePageEl.addEventListener("click", () => {
+        goToPage((curPageIdx + 1) % TOTAL_PAGES);
+      });
+
+      if (prevBtn) prevBtn.addEventListener("click", () => goToPage(curPageIdx - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => goToPage((curPageIdx + 1) % TOTAL_PAGES));
+      dotBtns.forEach((d) => {
+        d.addEventListener("click", () => goToPage(Number(d.dataset.pageDot)));
+      });
     }
   }
 

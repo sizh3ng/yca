@@ -357,6 +357,8 @@ window.CHARACTER_DATA = {
         breed: "Giống Munchkin lông trắng pha xám",
         gender: "Bé cái · khoảng 1 tháng tuổi",
         coat: "Lông trắng pha xám",
+        image: "assets/images/cat-tranchau.png",
+        bubble: "meo~ ôm em",
         desc: "Bốn chân ngắn bước đi lạch bạch, điệu đà, bám hơi chủ nhất. Bé hay lon ton đuổi theo gấu quần rộng đòi bế, thích được gãi cằm, buổi tối luôn chui sát vào hõm cổ nằm ngủ."
       },
       {
@@ -365,6 +367,8 @@ window.CHARACTER_DATA = {
         breed: "Giống Anh lông dài thuần trắng",
         gender: "Bé đực · khoảng 1 tháng tuổi",
         coat: "Lông dài thuần trắng",
+        image: "assets/images/cat-banhbao.png",
+        bubble: "06:30 rồi",
         desc: "Điềm tĩnh, hơi kiêu, ưa sạch sẽ giống hệt chủ. Đúng 06 giờ 30 sáng sẽ đứng bên đệm khều nhẹ gọi dậy pha sữa ấm, buổi tối cuộn tròn giữ khoảng cách lịch sự sát đùi để được chải lông."
       },
       {
@@ -373,23 +377,40 @@ window.CHARACTER_DATA = {
         breed: "Mèo cam",
         gender: "Bé đực · khoảng 1 tháng tuổi",
         coat: "Lông cam ấm",
+        image: "assets/images/cat-suicao.png",
+        bubble: "có đồ ăn à?",
         desc: "Ham ăn, tò mò, nghịch ngợm nhất đàn. Hễ nghe tiếng túi sột soạt hay thấy đĩa thức ăn mềm là lạch bạch lao tới đánh hơi đầu tiên, rất dễ làm quen bằng đồ chơi nhỏ."
       }
     ],
+    gallery: [
+      {
+        id: "sunset",
+        image: "assets/images/home-sunset.png",
+        caption: "Hoàng hôn sông Hoàng Phố",
+        alt: "Tranh màu nước hoàng hôn trên sông Hoàng Phố nhìn từ bờ sông"
+      },
+      {
+        id: "sunrise",
+        image: "assets/images/home-sunrise.png",
+        caption: "Bình minh sương sớm",
+        alt: "Tranh màu nước bình minh dịu nhẹ trên sông Hoàng Phố"
+      }
+    ],
+    galleryNote: "Ảnh được tạo bởi ChatGPT, chỉ mang tính chất minh họa.",
     routineLeft: {
       title: "Nếp sinh hoạt hằng ngày",
       entries: [
-        { label: "Giờ giấc chuẩn mực", text: "Thức dậy lúc 06 giờ 30 sáng để chăm mèo cùng chuẩn bị đi làm; đi ngủ trong khoảng 21 giờ 00 đến 22 giờ 00 mỗi tối." },
-        { label: "Sở thích chụp ảnh", text: "Chụp ảnh bằng điện thoại rất đẹp, thường giữ lại ánh hoàng hôn sông Hoàng Phố, góc phố đêm bình dị cùng khoảnh khắc đời thường của ba chú mèo." },
-        { label: "Điểm yếu bếp núc", text: "Không giỏi nấu nướng dù từng thử qua nhiều lần, nên thường ưu tiên dùng bữa nóng bên ngoài trước khi về nhà." }
+        { label: "Giờ giấc chuẩn mực", text: "Thức dậy lúc 06 giờ 30 sáng để chăm mèo cùng chuẩn bị đi làm; buổi tối đọc kịch bản hoặc lướt tài khoản phụ yca rồi đi ngủ trong khoảng 21 giờ 00 đến 22 giờ 00." },
+        { label: "Sở thích chụp ảnh", text: "Chụp ảnh bằng điện thoại rất đẹp, thường giữ lại ánh bình minh, hoàng hôn sông Hoàng Phố, góc phố đêm bình dị cùng khoảnh khắc đời thường của ba chú mèo." },
+        { label: "Điểm yếu bếp núc", text: "Không giỏi nấu nướng dù từng thử qua nhiều lần, nên thường ưu tiên dùng bữa nóng bên ngoài trước khi về nhà." },
+        { label: "Hương thơm quen thuộc", text: "Ra ngoài thoang thoảng mùi sữa tắm hoa mộc tê thanh dịu, lúc về nhà lại vương mùi mèo ấm áp." }
       ]
     },
     routineRight: {
-      title: "Khẩu vị và Phố ẩm thực đêm",
-      entries: [
-        { label: "Nguyên tắc bữa chính", text: "Bữa chính luôn ưu tiên món nóng ấm bụng. Không uống cà phê, không biết pha trà." },
-        { label: "Đồ uống ưa thích", text: "Chuộng vị ngọt dịu như sữa tươi trân châu đường đen thêm trân châu hoặc sữa ấm mật ong." }
-      ],
+      title: "Khẩu vị ăn đêm",
+      principle: "Bữa chính luôn ưu tiên món nóng ấm bụng. Không uống cà phê, không biết pha trà.",
+      drink: "Sữa tươi trân châu đường đen cỡ vừa thêm trân châu đen, hoặc sữa ấm mật ong.",
+      defaultStamped: ["Tiểu long bao", "Sinh tiên bao"],
       dishes: [
         "Sinh tiên bao",
         "Tiểu long bao",
@@ -397,6 +418,9 @@ window.CHARACTER_DATA = {
         "Mì hành dầu Thượng Hải",
         "Bánh hành chiên",
         "Xiên nướng đêm",
+        "Lẩu bò Triều Sán",
+        "Cháo sườn niêu đất",
+        "Dimsum sáng",
         "Bánh trôi tàu mè đen"
       ]
     }
